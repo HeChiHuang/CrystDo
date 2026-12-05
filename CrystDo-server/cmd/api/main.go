@@ -18,6 +18,7 @@ import (
 	"crystdo/server/internal/auth"
 	"crystdo/server/internal/config"
 	"crystdo/server/internal/httpapi"
+	"crystdo/server/internal/llm"
 	"crystdo/server/internal/store"
 )
 
@@ -130,9 +131,22 @@ func runServe(args []string) error {
 		}
 	}()
 
+	var llmService *llm.Service
+	if cfg.MasterKey != "" {
+		masterKey, err := llm.ParseMasterKey(cfg.MasterKey)
+		if err != nil {
+			return err
+		}
+		cipher, err := llm.NewCipher(masterKey)
+		if err != nil {
+			return err
+		}
+		llmService = llm.NewService(store.NewLLMRepo(db), cipher, llm.NewClient(cfg.LLMTimeout))
+	}
+
 	srv := &http.Server{
 		Addr:              cfg.Addr,
-		Handler:           httpapi.NewRouter(httpapi.Deps{Logger: logger, Version: version, Auth: svc}),
+		Handler:           httpapi.NewRouter(httpapi.Deps{Logger: logger, Version: version, Auth: svc, LLM: llmService}),
 		ReadHeaderTimeout: 5 * time.Second,
 		ReadTimeout:       30 * time.Second,
 		WriteTimeout:      60 * time.Second,

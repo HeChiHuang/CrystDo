@@ -119,6 +119,27 @@ node_tags(node_id, tag_id)     PRIMARY KEY(node_id, tag_id)
 
 完整 DDL 见迁移文件；这里只解释设计意图。
 
+### 3.7 `llm_providers`（模型配置，0003）
+
+用户自己填的模型服务（DeepSeek / OpenAI 兼容 / 本地 Ollama）。
+
+| 列 | 类型 | 说明 |
+| --- | --- | --- |
+| `id` | `VARCHAR(64)` PK | |
+| `user_id` | `VARCHAR(64)` FK → `users.id` | 每个用户一份配置 |
+| `name` | `VARCHAR(64)` | 显示名，例如 "DeepSeek 官方" |
+| `base_url` | `VARCHAR(255)` | OpenAI 兼容地址，例如 `https://api.deepseek.com/v1` |
+| `model` | `VARCHAR(128)` | 模型名 |
+| `api_key_enc` | `BLOB` | **AES-256-GCM 密文**（nonce ‖ ciphertext）；明文永不落库 |
+| `key_hint` | `VARCHAR(16)` | 掩码，例如 `sk-…cdef`，列表直接读 |
+| `is_default` | `TINYINT(1)` | 默认 provider；每个用户最多一个 |
+| `created_at` / `updated_at` | `DATETIME(3)` | |
+
+两条约束：
+
+- 主密钥 `CRYSTDO_MASTER_KEY` 放在**环境变量**里，不进库；没有它，库被拖走也解不开
+- 接口只写不读：`GET` 只返回 `key_hint`，明文只在服务端解密后用于调模型
+
 ## 4. 关键设计决策
 
 ### 4.1 为什么树用单表 + `parent_id`
@@ -197,8 +218,8 @@ C:\CrystDo\.tools\gopath\bin\goose.exe -dir C:\CrystDo\CrystDo-server\migrations
 | 库 | `crystdo`，`utf8mb4_0900_ai_ci`，时区 `+00:00` |
 | 应用账号 | `crystdo`，仅 `crystdo` 库权限 |
 | 数据卷 | `crystdo_crystdo-mysql-data`（在 Docker 里，不在工作区） |
-| 迁移 | `0001_init.sql`、`0002_auth.sql`（version 2） |
-| 现有数据 | `users` 1 行（`huangfu`），其余表为空 |
+| 迁移 | `0001_init.sql`、`0002_auth.sql`、`0003_llm_providers.sql`（version 3） |
+| 现有数据 | `users` 1 行（`huangfu`）；`llm_providers` 1 行（DeepSeek，`api_key_enc` 为 63 字节密文） |
 
 启动、备份、排错步骤见 [`CrystDo-server/docs/local-mysql.md`](../../CrystDo-server/docs/local-mysql.md)。
 

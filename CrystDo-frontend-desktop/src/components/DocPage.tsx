@@ -88,7 +88,6 @@ function DocView({
   const [editing, setEditing] = useState(false)
   const [draft, setDraft] = useState(content)
   const [activeId, setActiveId] = useState('')
-  const [diagram, setDiagram] = useState<DiagramMeta | null>(null)
   const [diagramOpen, setDiagramOpen] = useState(false)
   const scrollRef = useRef<HTMLDivElement>(null)
 
@@ -134,9 +133,7 @@ function DocView({
     setEditing(true)
   }
 
-  const openDiagram = async () => {
-    const list = (await window.hl?.diagramList(doc.id)) ?? []
-    setDiagram(list[0] ?? null)
+  const openDiagram = () => {
     setDiagramOpen(true)
   }
 
@@ -387,7 +384,12 @@ function DocView({
       </div>
 
       {diagramOpen ? (
-        <DiagramPanel diagram={diagram} docTitle={doc.title} onClose={() => setDiagramOpen(false)} />
+        <DiagramPanel
+          docId={doc.id}
+          docTitle={doc.title}
+          docContent={content}
+          onClose={() => setDiagramOpen(false)}
+        />
       ) : null}
     </>
   )

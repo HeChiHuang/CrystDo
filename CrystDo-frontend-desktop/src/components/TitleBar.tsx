@@ -7,6 +7,7 @@ import { applyTheme, getStoredTheme } from '../lib/theme'
 import type { Theme } from '../lib/theme'
 import { downloadJson, normalize } from '../store/storage'
 import { cn } from '../lib/cn'
+import SettingsDialog from './SettingsDialog'
 
 /**
  * 自绘标题栏。
@@ -19,6 +20,7 @@ export function TitleBar({ onOpenSearch }: { onOpenSearch: () => void }) {
   const [theme, setTheme] = useState<Theme>(() => getStoredTheme())
   const [maximized, setMaximized] = useState(false)
   const [notice, setNotice] = useState('')
+  const [settingsOpen, setSettingsOpen] = useState(false)
   const fileRef = useRef<HTMLInputElement>(null)
 
   useEffect(() => {
@@ -81,6 +83,12 @@ export function TitleBar({ onOpenSearch }: { onOpenSearch: () => void }) {
       onSelect: () => void handleReset(),
     },
     {
+      label: '模型设置…',
+      icon: 'gear',
+      dividerBefore: true,
+      onSelect: () => setSettingsOpen(true),
+    },
+    {
       label: '打开数据目录',
       icon: 'folder',
       dividerBefore: true,
@@ -89,7 +97,8 @@ export function TitleBar({ onOpenSearch }: { onOpenSearch: () => void }) {
   ]
 
   return (
-    <header className="drag flex h-9 shrink-0 items-center border-b border-line bg-panel pr-0 pl-3">
+    <>
+      <header className="drag flex h-9 shrink-0 items-center border-b border-line bg-panel pr-0 pl-3">
       {/* 应用标识 */}
       <div className="flex items-center gap-2">
         <div
@@ -158,7 +167,10 @@ export function TitleBar({ onOpenSearch }: { onOpenSearch: () => void }) {
       />
 
       {/* 数据目录见「⋯ → 打开数据目录」 */}
-    </header>
+      </header>
+
+      {settingsOpen ? <SettingsDialog onClose={() => setSettingsOpen(false)} /> : null}
+    </>
   )
 }
 

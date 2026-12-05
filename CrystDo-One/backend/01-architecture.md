@@ -114,6 +114,13 @@ POST /api/v1/auth/login
 | POST | `/api/v1/auth/logout-all` | Bearer | 撤销全部设备 |
 | GET | `/api/v1/auth/me` | Bearer | 当前用户 |
 | POST | `/api/v1/auth/password` | Bearer | 改密码 |
+| GET | `/api/v1/llm/providers` | Bearer | 模型配置列表（key 只回掩码） |
+| POST | `/api/v1/llm/providers` | Bearer | 新增；key 用 AES-256-GCM 加密入库 |
+| PUT | `/api/v1/llm/providers/{id}` | Bearer | 更新；`api_key` 留空 = 保持原值 |
+| DELETE | `/api/v1/llm/providers/{id}` | Bearer | 删除；默认项自动顺位 |
+| POST | `/api/v1/llm/providers/{id}/test` | Bearer | 最小请求验证 key / 模型 |
+| POST | `/api/v1/llm/chat` | Bearer | OpenAI 兼容补全，客户端不接触 key |
+| POST | `/api/v1/diagrams/generate` | Bearer | 文档 → archify candidate JSON（prompt 在服务端） |
 
 ### 待实现（M0 剩余）
 
@@ -128,6 +135,64 @@ M1：`/sections`、`/nodes`（CRUD、move、软删除）、`/docs/{id}/content`�
 M2：`/changes?since=`、`/auth/sessions`（设备列表）
 M3：`/search?q=`、附件
 
+## 6.5 LLM 与架构图生成（2026-12-05 新增）
+
+用户自己填模型服务（DeepSeek / OpenAI 兼容 / Ollama），**key 只走服务端**。
+
+### 6.5.1 分层
+
+```
+internal/llm/
+  crypto.go     AES-256-GCM（主密钥来自 CRYSTDO_MASTER_KEY，32 字节 base64）
+  provider.go   Provider / ProviderView / 校验 / 掩码
+  client.go     OpenAI 兼容 /chat/completions（JSON 模式 + Ping）
+  service.go    增删改查、默认 provider、解密后调模型
+  generate.go   架构图 prompt + 解析 + 修复重试
+internal/store/llm.go   SQL 仓储（默认项顺位在事务里）
+internal/httpapi/llm.go 6 个接口 + 错误映射
+internal/httpapi/diagrams.go  POST /diagrams/generate
+```
+
+### 6.5.2 关键决策
+
+| 决策 | 原因 |
+| --- | --- |
+| key 用 AES-256-GCM 加密后存 `api_key_enc` | 库被拖走也解不开；主密钥不在库里 |
+| 接口只回 `key_hint`（`sk-…cdef`） | 客户端永远拿不到明文，网页版也一样安全 |
+| key 留空 = 不修改 | 编辑 provider 时不用重新粘贴 |
+| 默认 provider 顺位 | 删掉默认项后自动提一个，避免"没有默认模型" |
+| prompt 放后端 | 改措辞不用发客户端；网页版复用同一份 |
+| 生成接口收整篇文档 | 后端还没实现 `/library`，文档内容由客户端传 |
+
+### 6.5.3 生成链路
+
+```
+POST /diagrams/generate {title, content, feedback?, previous_spec?}
+  → 拼 prompt → llm.Chat(JSON 模式, temp 0.2, max 4096)
+  → 解析 + 最小校验（schema_version / diagram_type / components ≥ 3）
+  → 失败带错误回问一次
+  → 200 {spec}
+```
+
+渲染不在这里：客户端拿到 spec 后交给 archify（`validate` + `render`），
+HTML 落在桌面端的 `data/diagrams/`。后端只负责"想画什么"，不碰"怎么画"。
+
+### 6.5.4 错误码
+
+| code | HTTP | 场景 |
+| --- | --- | --- |
+| `invalid_argument` | 400 | 字段校验失败（名称、base_url、key 长度、messages 空） |
+| `no_provider` | 400 | 还没配模型 |
+| `not_found` | 404 | provider 不存在或不属于该用户 |
+| `upstream_error` | 502 | 模型服务返回非 2xx / 非 JSON / 超时 |
+| `internal` | 500 | 其他 |
+
+### 6.5.5 CORS
+
+`internal/httpapi/cors.go` 对所有带 `Origin` 的请求回 `Access-Control-Allow-Origin: *`，
+并对 `Access-Control-Request-Private-Network: true` 回 `Access-Control-Allow-Private-Network: true`。
+鉴权用 Bearer 而非 Cookie，`*` 不引入 CSRF 风险。
+
 ## 7. 代码结构
 
 ```
@@ -135,13 +200,14 @@ CrystDo-server/
   cmd/api/               入口：子命令（serve/createuser/passwd/version）、配置、优雅退出
   internal/config/       env → Config
   internal/auth/         密码、JWT、refresh、限流、登录用例
-  internal/httpapi/      router、中间件、handler、错误响应
-  internal/store/        MySQL 连接池 + users / refresh_tokens 仓储
-  migrations/            goose 迁移（0001 建表、0002 登录）
+  internal/llm/          加解密、OpenAI 兼容客户端、provider 用例、架构图 prompt
+  internal/httpapi/      router、中间件、CORS、handler、错误响应
+  internal/store/        MySQL 连接池 + users / refresh_tokens / llm_providers 仓储
+  migrations/            goose 迁移（0001 建表、0002 登录、0003 模型配置）
   docs/local-mysql.md    Docker 起 MySQL 的步骤
 ```
 
-`internal/store` 目前只实现了登录需要的两张表；`sections/nodes/contents/tags` 的仓储
+`internal/store` 目前实现了登录和 LLM 需要的表；`sections/nodes/contents/tags` 的仓储
 会跟着 `/library` 一起写，仍然是一个实体一个文件。
 
 ## 8. 配置
@@ -155,6 +221,8 @@ CrystDo-server/
 | `CRYSTDO_JWT_SECRET_PREVIOUS` | 空 | 密钥轮换过渡期验旧 token |
 | `CRYSTDO_ACCESS_TTL` | `15m` | access token 有效期 |
 | `CRYSTDO_REFRESH_TTL` | `720h` | refresh token 有效期 |
+| `CRYSTDO_MASTER_KEY` | 空 | 32 字节 base64，加密 API Key；为空时 `/api/v1/llm/*`、`/diagrams/*` 不注册 |
+| `CRYSTDO_LLM_TIMEOUT` | `120s` | 调模型接口超时 |
 
 ## 9. 可观测性
 

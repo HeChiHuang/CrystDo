@@ -26,6 +26,9 @@ interface HlBridge {
 
   diagramList: (docId: string) => Promise<DiagramMeta[]>
   diagramOpenExternal: (file: string) => Promise<string>
+  diagramRender: (payload: { docId: string; title: string; spec: unknown }) => Promise<DiagramMeta>
+  diagramSave: (id: string) => Promise<boolean>
+  diagramDiscard: (id: string) => Promise<boolean>
 }
 
 interface Window {

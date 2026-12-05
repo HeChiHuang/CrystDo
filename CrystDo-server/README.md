@@ -64,6 +64,8 @@ curl.exe http://127.0.0.1:8787/api/v1/healthz
 | `CRYSTDO_JWT_SECRET_PREVIOUS` | 空 | 密钥轮换过渡期用来验旧 token |
 | `CRYSTDO_ACCESS_TTL` | `15m` | access token 有效期 |
 | `CRYSTDO_REFRESH_TTL` | `720h` | refresh token 有效期（30 天滑动） |
+| `CRYSTDO_MASTER_KEY` | 空 | 32 字节 base64，加密用户的 API Key；为空时 `/api/v1/llm/*` 不注册 |
+| `CRYSTDO_LLM_TIMEOUT` | `120s` | 调模型接口的超时 |
 
 ## 接口
 
@@ -77,6 +79,26 @@ curl.exe http://127.0.0.1:8787/api/v1/healthz
 | POST | `/api/v1/auth/logout-all` | Bearer | 撤销全部设备 |
 | GET | `/api/v1/auth/me` | Bearer | 当前用户 |
 | POST | `/api/v1/auth/password` | Bearer | `{old_password,new_password}` |
+
+### 模型（LLM）
+
+| 方法 | 路径 | 说明 |
+| --- | --- | --- |
+| GET | `/api/v1/llm/providers` | 列表，**只返回 `key_hint` 掩码** |
+| POST | `/api/v1/llm/providers` | `{name, base_url, model, api_key, is_default}` |
+| PUT | `/api/v1/llm/providers/{id}` | 同上；`api_key` 留空表示保持原值 |
+| DELETE | `/api/v1/llm/providers/{id}` | 204；删默认项会自动顺位提一个 |
+| POST | `/api/v1/llm/providers/{id}/test` | 发一次最小请求验证 key / 模型 |
+| POST | `/api/v1/llm/chat` | `{provider_id?, messages, temperature?, max_tokens?, json?}` |
+| POST | `/api/v1/diagrams/generate` | `{title, content, feedback?, previous_spec?}` → `{spec}` |
+
+key 用 AES-256-GCM 加密后存库（`api_key_enc`），主密钥在 `CRYSTDO_MASTER_KEY`；
+客户端永远拿不到明文。
+
+```powershell
+# 生成一个主密钥
+node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"
+```
 
 错误统一 `{"error":{"code","message","details"}}`，`code` 取值：
 `invalid_credentials`、`too_many_attempts`、`token_expired`、`token_reused`、
@@ -108,3 +130,4 @@ C:\CrystDo\.tools\go.cmd test ./...
 1. `GET /api/v1/library`：拼树 + 正文 + `ETag: library_version`
 2. `PUT /api/v1/library`：事务内差分 + `If-Match` 校验，冲突返回 409
 3. 前端 `storage.ts` 接 `VITE_API_BASE`，跑通"桌面端改一篇 → 网页端刷新可见"
+4. 桌面端「设置 → 模型」界面 + 保存时的 key 迁移（本地 → 后端）

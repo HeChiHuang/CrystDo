@@ -1,6 +1,10 @@
 const { app, BrowserWindow, ipcMain, shell, nativeTheme, protocol, net } = require('electron')
 const path = require('node:path')
 const fs = require('node:fs/promises')
+const fsSync = require('node:fs')
+const os = require('node:os')
+const { spawn } = require('node:child_process')
+const { randomUUID } = require('node:crypto')
 const { pathToFileURL } = require('node:url')
 
 const devUrl = process.env.VITE_DEV_SERVER_URL || ''
@@ -17,6 +21,116 @@ const dataFile = () => path.join(dataDir(), 'library.json')
 const boundsFile = () => path.join(dataDir(), 'window.json')
 const diagramsDir = () => path.join(dataDir(), 'diagrams')
 const diagramsIndex = () => path.join(diagramsDir(), 'index.json')
+
+/** archify CLI：优先用环境变量，其次用本机 DSH 里安装的那份 */
+function archifyCli() {
+  if (process.env.CRYSTDO_ARCHIFY_CLI) return process.env.CRYSTDO_ARCHIFY_CLI
+  const candidate = path.join(
+    os.homedir(),
+    '.dsh',
+    'profiles',
+    'desktop',
+    'node_modules',
+    '@tt-a1i',
+    'archify-dsh',
+    'skills',
+    'archify',
+    'bin',
+    'archify.mjs',
+  )
+  return fsSync.existsSync(candidate) ? candidate : null
+}
+
+async function readIndex() {
+  const index = (await readJson(diagramsIndex())) ?? {}
+  return { diagrams: Array.isArray(index.diagrams) ? index.diagrams : [] }
+}
+
+async function writeIndex(index) {
+  await writeAtomic(diagramsIndex(), JSON.stringify(index, null, 2))
+}
+
+/** 清掉上次没保存的预览图（应用退出时可能留下 saved:false 的孤儿） */
+async function cleanupPreviews() {
+  try {
+    const index = await readIndex()
+    const stale = index.diagrams.filter((item) => item.saved === false)
+    if (stale.length === 0) return
+    index.diagrams = index.diagrams.filter((item) => item.saved !== false)
+    await writeIndex(index)
+    for (const item of stale) {
+      if (typeof item.file === 'string' && !item.file.includes('..') && !/[\\/]/.test(item.file)) {
+        await fs.rm(path.join(diagramsDir(), item.file), { force: true })
+      }
+    }
+  } catch {
+    // 清理失败不影响启动
+  }
+}
+
+/** 跑一次 archify 子进程，返回 { code, stdout, stderr } */
+function runNode(bin, args, env) {
+  return new Promise((resolve) => {
+    const child = spawn(bin, args, { cwd: diagramsDir(), windowsHide: true, env })
+    let stdout = ''
+    let stderr = ''
+    child.stdout.on('data', (chunk) => (stdout += chunk))
+    child.stderr.on('data', (chunk) => (stderr += chunk))
+    child.on('error', (err) => resolve({ code: -1, stdout, stderr, error: err }))
+    child.on('close', (code) => resolve({ code, stdout, stderr }))
+    setTimeout(() => {
+      child.kill()
+      resolve({ code: -1, stdout, stderr, error: new Error('archify 超时') })
+    }, 90000)
+  })
+}
+
+/**
+ * 先 validate 拿诊断，再 render 出 HTML。
+ * 不用 finalize：它会拉起 Chrome 做视觉检查，在 Electron 子进程里 CDP 会超时。
+ */
+async function runArchify(cli, candidatePath, outPath) {
+  const env = {
+    ...process.env,
+    TMP: path.join(dataDir(), 'tmp'),
+    TEMP: path.join(dataDir(), 'tmp'),
+  }
+  let bin = process.env.CRYSTDO_NODE_BIN || 'node'
+
+  const validate = await runNode(bin, [cli, 'validate', 'architecture', candidatePath, '--json'], env)
+  if (validate.code === -1 && validate.error?.code === 'ENOENT') {
+    // 打包环境里没有系统 node，用 Electron 自带的 Node 运行时
+    bin = process.execPath
+    return runArchifyWithBin(cli, candidatePath, outPath, bin, { ...env, ELECTRON_RUN_AS_NODE: '1' })
+  }
+  return finishWithValidate(cli, candidatePath, outPath, bin, env, validate)
+}
+
+async function runArchifyWithBin(cli, candidatePath, outPath, bin, env) {
+  const validate = await runNode(bin, [cli, 'validate', 'architecture', candidatePath, '--json'], env)
+  return finishWithValidate(cli, candidatePath, outPath, bin, env, validate)
+}
+
+async function finishWithValidate(cli, candidatePath, outPath, bin, env, validate) {
+  if (validate.code !== 0) {
+    let message = (validate.stderr || validate.stdout).slice(0, 400) || 'archify 校验失败'
+    try {
+      const parsed = JSON.parse(validate.stdout)
+      const diag = parsed.diagnostics?.[0]
+      const reason = diag?.evidence?.reason ? `（${diag.evidence.reason}）` : ''
+      if (diag?.message) message = `${diag.message}${reason}`
+    } catch {
+      // 保留原始输出
+    }
+    return { ok: false, message }
+  }
+
+  const render = await runNode(bin, [cli, 'render', 'architecture', candidatePath, outPath, '--quality', 'standard'], env)
+  if (render.code !== 0) {
+    return { ok: false, message: (render.stderr || render.stdout).slice(0, 400) || 'archify 渲染失败' }
+  }
+  return { ok: true }
+}
 
 // 给沙箱 iframe 用的只读协议：只能读 data/diagrams 下的文件。
 // 必须在 app ready 之前注册。
@@ -206,14 +320,62 @@ ipcMain.handle('app:open-data-dir', async () => {
 
 ipcMain.handle('diagram:list', async (_event, docId) => {
   if (typeof docId !== 'string' || !docId) return []
-  const index = (await readJson(diagramsIndex())) ?? { diagrams: [] }
-  const entries = Array.isArray(index.diagrams) ? index.diagrams : []
-  return entries.filter((item) => item && item.docId === docId)
+  const index = await readIndex()
+  return index.diagrams.filter((item) => item && item.docId === docId && item.saved !== false)
 })
 
 ipcMain.handle('diagram:open-external', async (_event, file) => {
   if (typeof file !== 'string' || !file || file.includes('..') || /[\\/]/.test(file)) return 'invalid'
   return shell.openPath(path.join(diagramsDir(), file))
+})
+
+/** 把模型产出的 candidate JSON 交给 archify 渲染成 HTML，并登记到 index.json */
+ipcMain.handle('diagram:render', async (_event, payload) => {
+  const { docId, title, spec } = payload ?? {}
+  if (typeof docId !== 'string' || !docId || !spec) throw new Error('缺少 docId 或 spec')
+
+  const cli = archifyCli()
+  if (!cli) throw new Error('找不到 archify CLI，请设置环境变量 CRYSTDO_ARCHIFY_CLI')
+
+  await fs.mkdir(diagramsDir(), { recursive: true })
+  await fs.mkdir(path.join(dataDir(), 'tmp'), { recursive: true })
+  const id = `dg_${randomUUID().slice(0, 8)}`
+  const file = `diagram-${docId}-${Date.now()}.html`
+  const candidatePath = path.join(diagramsDir(), `${id}.candidate.json`)
+
+  await fs.writeFile(candidatePath, JSON.stringify(spec, null, 2), 'utf8')
+  try {
+    const result = await runArchify(cli, candidatePath, path.join(diagramsDir(), file))
+    if (!result.ok) throw new Error(result.message)
+  } finally {
+    await fs.rm(candidatePath, { force: true })
+  }
+
+  const index = await readIndex()
+  index.diagrams.push({ id, docId, title: title || '架构图', file, spec, saved: false, updatedAt: Date.now() })
+  await writeIndex(index)
+  return { id, docId, title: title || '架构图', file, saved: false }
+})
+
+ipcMain.handle('diagram:save', async (_event, id) => {
+  const index = await readIndex()
+  const entry = index.diagrams.find((item) => item.id === id)
+  if (!entry) throw new Error('图不存在')
+  entry.saved = true
+  await writeIndex(index)
+  return true
+})
+
+ipcMain.handle('diagram:discard', async (_event, id) => {
+  const index = await readIndex()
+  const entry = index.diagrams.find((item) => item.id === id)
+  if (!entry) return true
+  index.diagrams = index.diagrams.filter((item) => item.id !== id)
+  await writeIndex(index)
+  if (typeof entry.file === 'string' && !entry.file.includes('..') && !/[\\/]/.test(entry.file)) {
+    await fs.rm(path.join(diagramsDir(), entry.file), { force: true })
+  }
+  return true
 })
 
 /* ---------------- 生命周期 ---------------- */
@@ -254,6 +416,7 @@ if (!app.requestSingleInstanceLock()) {
       })
 
       app.setAppUserModelId('com.crystdo.desktop')
+      void cleanupPreviews()
       await createWindow()
 
       app.on('activate', () => {

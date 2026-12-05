@@ -23,8 +23,10 @@
 │  · 创建窗口（无边框、自绘标题栏）               │
 │  · 读写 data/library.json（原子写）            │
 │  · 窗口控制、打开外部链接、打开数据目录         │
+│  · 跑 archify 子进程（validate + render）      │
+│  · 维护 data/diagrams/（index.json + HTML）    │
 └───────────────┬───────────────────────────────┘
-                │ IPC（白名单，9 个通道）
+                │ IPC（白名单，13 个通道）
 ┌───────────────▼───────────────────────────────┐
 │ preload electron/preload.js                    │
 │  · contextBridge.exposeInMainWorld('hl', {...})│
@@ -35,11 +37,15 @@
 │ 渲染进程 React SPA                             │
 │  App → Sidebar / BrowsePage / DocPage …        │
 │  StoreContext（所有增删改）→ storage.ts        │
+│  api/client.ts（fetch 后端，Bearer + 自动刷新）│
 └───────────────────────────────────────────────┘
 ```
 
 安全设置：`contextIsolation: true`、`nodeIntegration: false`、`sandbox: true`、
 `frame: false`（自绘标题栏）、`show: true`（不依赖 `ready-to-show`，加载失败也能看见报错页）。
+
+渲染进程的 CSP 在 `index.html` 里，`connect-src` 放行了 `127.0.0.1:* / localhost:* / https:`；
+不放行的话 `fetch` 会被 CSP 直接拒绝（表现为 `Failed to fetch`，后端日志里什么都看不到）。
 
 ## 3. IPC 白名单
 
@@ -54,6 +60,10 @@
 | `win:maximized` | on | 主进程推送最大化状态变化 |
 | `app:open-external` | send | 只放行 http/https |
 | `app:open-data-dir` | invoke | 资源管理器打开数据目录 |
+| `diagram:list` | invoke | 某篇文档的架构图列表（只返回已保存的） |
+| `diagram:render` | invoke | candidate JSON → archify 渲染 → 写文件 + 登记（`saved: false`） |
+| `diagram:save` | invoke | 预览转正 |
+| `diagram:discard` | invoke | 放弃预览：删文件 + 删索引 |
 
 `src/global.d.ts` 里声明了 `HlBridge`，渲染层直接 `window.hl?.loadData()`；
 浏览器里打开时 `window.hl` 是 undefined，`storage.ts` 自动退回 localStorage。
@@ -161,3 +171,94 @@ vendor/electron 官方 Electron（gitignore）
 | `doc.tags` | `tags` + `node_tags` |
 
 快照的 JSON 形状与 `AppData` **完全一致**，所以接后端时组件层不需要改。
+
+## 11. 架构图生成链路
+
+文档页的「架构图」按钮 → `DiagramPanel`，分两种状态：
+
+| 状态 | 行为 |
+| --- | --- |
+| 已有图 | 直接显示 `crystdo-diagram://diagram/<file>` 的 iframe 查看 |
+| 没有图 | 显示「生成架构图」；生成后进入**预览**，满意再保存 |
+
+看图界面是全屏 iframe，三块悬浮控件：
+
+- **左上角**圆形返回按钮（Esc 同效），不占布局
+- **右上角**：预览态显示「预览中 · 未保存 / 在浏览器打开 / 放弃 / 保存」
+- **底部**像 DeepSeek 的输入框：多行自动长高、Enter 重新生成、Shift+Enter 换行、可「收起」成一个小胶囊
+
+注意：这些悬浮控件是盖在 archify 页面上的，所以右上角那组刻意放在 `top-16`，
+避开 archify 自己的标题和「导出」按钮。
+
+生成一次的数据流：
+
+```
+渲染进程                    主进程                 后端                archify
+   │  POST /diagrams/generate │                      │                    │
+   │ ─────────────────────────────────────────────▶ │ 模型出 JSON        │
+   │ ◀────────────────── candidate spec ─────────── │                    │
+   │  sanitizeCandidate()     │                      │                    │
+   │  diagram:render ───────▶ │ 写 candidate.json    │                    │
+   │                          │ validate + render ──▶│                    │
+   │ ◀──────── { file } ───── │ 写 HTML + index.json │                    │
+   │  iframe 预览             │                      │                    │
+```
+
+三条设计约束，都是实测踩出来的：
+
+1. **prompt 在后端**（`internal/llm/generate.go`），改措辞不用发客户端
+2. **渲染不用 `archify finalize`**：它会拉 Chrome 做视觉检查，从 Electron 子进程调用时
+   CDP 会超时；改成 `validate`（拿诊断）+ `render`（出 HTML）
+3. **渲染前清洗**（`src/lib/candidate.ts`）：钳制 `col`、丢弃非法组件/悬空连线、
+   去掉 boundary 和连线 label——这些都会触发 archify 的布局校验
+
+校验失败时 `DiagramPanel` 会自动带诊断重试，最多 3 次。
+
+IPC 新增：
+
+| 通道 | 作用 |
+| --- | --- |
+| `diagram:render` | candidate JSON → archify 渲染 → 写文件并登记（`saved: false`） |
+| `diagram:save` | 预览转正 |
+| `diagram:discard` | 放弃预览，删文件 + 删索引 |
+
+渲染依赖本机的 archify CLI，默认找 `~/.dsh/profiles/desktop/.../archify.mjs`，
+可用 `CRYSTDO_ARCHIFY_CLI` 指定；没有系统 `node` 时回退用 Electron 自带 Node 运行时。
+
+当前版本：`@tt-a1i/archify-dsh` 1.2.0（skill 3.3.0）。升级方法：
+
+```powershell
+# DSH 里通过 bundle 升级（先删再装）
+plugin_manager remove_bundle  @tt-a1i/archify-dsh
+plugin_manager install_bundle @tt-a1i/archify-dsh@1.2.0
+```
+
+应用启动时会清掉所有 `saved: false` 的孤儿预览（应用退出、测试打断都可能留下）。
+
+## 12. 设置与后端 API 客户端
+
+`⋯ → 模型设置…` 打开 `SettingsDialog`，两个 tab：
+
+| Tab | 内容 |
+| --- | --- |
+| 模型 | provider 列表（名称 / 模型 / base_url / 掩码 key / 默认徽章）、测试、编辑、删除、设默认 |
+| 服务端 | base URL（默认 `http://127.0.0.1:8787`）、登录 / 退出登录 |
+
+`src/api/client.ts` 是唯一的后端出口：
+
+- base URL 和 token 都放 `localStorage`（key：`crystdo.api.base` / `.access` / `.refresh`）
+- 所有请求带 `Authorization: Bearer <access>`
+- 401 且 code 是 `token_expired`/`unauthorized` 时，用 refresh token 换一对新的，
+  **single-flight**（并发请求只刷一次），失败就清 token 并让上层走登录
+- 错误统一抛 `ApiError(status, code, message)`
+
+登录态在 `SettingsDialog` 里按需拉取（`me()` + `providers`），没有全局 AuthContext；
+后面接 `/library` 时再提升到 Provider 也不迟。
+
+### 两个只有真机才暴露的坑
+
+1. **CSP**：`file://` 页面的 `fetch` 走 `connect-src`，默认回落到 `default-src 'self'`，
+   请求在发出前就被拒；已在 `index.html` 放行 `http://127.0.0.1:* http://localhost:* https:`
+2. **Private Network Access**：`file://` 访问 `127.0.0.1` 会先发 PNA 预检，
+   后端必须回 `Access-Control-Allow-Private-Network: true`，否则浏览器直接拦掉，
+   服务端日志里看不到任何请求

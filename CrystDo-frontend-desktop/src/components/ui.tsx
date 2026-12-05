@@ -107,6 +107,13 @@ const ICONS = {
       <path d="m8.4 7.5 7.4 1.5M7.7 8.4l3 7.4M16.1 11.6l-3 4.6" />
     </>
   ),
+  gear: (
+    <>
+      <circle cx="12" cy="12" r="3.1" />
+      <path d="M12 3.6v2.2M12 18.2v2.2M3.6 12h2.2M18.2 12h2.2M6.1 6.1l1.6 1.6M16.3 16.3l1.6 1.6M17.9 6.1l-1.6 1.6M7.7 16.3l-1.6 1.6" />
+    </>
+  ),
+  arrowLeft: <path d="M15 5 8 12l7 7" />,
 
 } satisfies Record<string, ReactNode>
 

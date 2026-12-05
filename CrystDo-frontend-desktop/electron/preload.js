@@ -25,4 +25,7 @@ contextBridge.exposeInMainWorld('hl', {
 
   diagramList: (docId) => ipcRenderer.invoke('diagram:list', docId),
   diagramOpenExternal: (file) => ipcRenderer.invoke('diagram:open-external', file),
+  diagramRender: (payload) => ipcRenderer.invoke('diagram:render', payload),
+  diagramSave: (id) => ipcRenderer.invoke('diagram:save', id),
+  diagramDiscard: (id) => ipcRenderer.invoke('diagram:discard', id),
 })
