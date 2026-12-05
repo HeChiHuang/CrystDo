@@ -1,0 +1,333 @@
+@import 'tailwindcss';
+
+/* ---------------------------------------------------------------
+   主题：桌面端偏中性冷灰，信息密度优先。
+   默认 dark（<html class="dark">），亮色由去掉 .dark 切换。
+   组件里只用语义色名，不写死色值。
+   --------------------------------------------------------------- */
+:root {
+  color-scheme: light;
+
+  --hl-bg: #f6f6f7;
+  --hl-panel: #ffffff;
+  --hl-panel2: #f2f3f4;
+  --hl-panel3: #e9eaec;
+  --hl-line: #e4e5e8;
+  --hl-line2: #cfd1d6;
+  --hl-fg: #191a1e;
+  --hl-fg2: #4a4d55;
+  --hl-dim: #74777f;
+  --hl-accent: #3b5bfd;
+  --hl-accent-soft: rgba(59, 91, 253, 0.09);
+  --hl-accent-text: #2f49cf;
+  --hl-danger: #d13b32;
+  --hl-danger-soft: rgba(209, 59, 50, 0.09);
+  --hl-ok: #16875a;
+  --hl-warn: #a2620f;
+  --hl-shadow: 0 8px 28px -12px rgba(15, 18, 30, 0.25), 0 1px 2px rgba(15, 18, 30, 0.06);
+}
+
+.dark {
+  color-scheme: dark;
+
+  --hl-bg: #17181c;
+  --hl-panel: #1c1d22;
+  --hl-panel2: #232429;
+  --hl-panel3: #2b2c32;
+  --hl-line: #2a2b31;
+  --hl-line2: #3a3b43;
+  --hl-fg: #e7e8ea;
+  --hl-fg2: #b9bcc4;
+  --hl-dim: #82858f;
+  --hl-accent: #4d6bfe;
+  --hl-accent-soft: rgba(77, 107, 254, 0.15);
+  --hl-accent-text: #93a7ff;
+  --hl-danger: #f26d63;
+  --hl-danger-soft: rgba(242, 109, 99, 0.12);
+  --hl-ok: #3fbf7f;
+  --hl-warn: #e0a458;
+  --hl-shadow: 0 12px 36px -12px rgba(0, 0, 0, 0.7), 0 1px 2px rgba(0, 0, 0, 0.5);
+}
+
+@theme inline {
+  --color-bg: var(--hl-bg);
+  --color-panel: var(--hl-panel);
+  --color-panel2: var(--hl-panel2);
+  --color-panel3: var(--hl-panel3);
+  --color-line: var(--hl-line);
+  --color-line2: var(--hl-line2);
+  --color-fg: var(--hl-fg);
+  --color-fg2: var(--hl-fg2);
+  --color-dim: var(--hl-dim);
+  --color-accent: var(--hl-accent);
+  --color-accent-soft: var(--hl-accent-soft);
+  --color-accent-text: var(--hl-accent-text);
+  --color-danger: var(--hl-danger);
+  --color-danger-soft: var(--hl-danger-soft);
+  --color-ok: var(--hl-ok);
+  --color-warn: var(--hl-warn);
+
+  --font-sans: 'Segoe UI Variable Text', 'Segoe UI', Inter, 'Microsoft YaHei UI', 'PingFang SC',
+    system-ui, sans-serif;
+  --font-mono: 'Cascadia Mono', 'JetBrains Mono', Consolas, monospace;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+
+  body {
+    margin: 0;
+    background: var(--hl-bg);
+    color: var(--hl-fg);
+    font-family: var(--font-sans);
+    font-size: 13px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    /* 桌面应用不该能整页框选 */
+    user-select: none;
+    overflow: hidden;
+  }
+
+  /* 正文区域恢复可选中 */
+  .selectable,
+  .md,
+  input,
+  textarea {
+    user-select: text;
+  }
+
+  ::selection {
+    background: var(--hl-accent-soft);
+  }
+
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--hl-line2) transparent;
+  }
+
+  *::-webkit-scrollbar {
+    width: 9px;
+    height: 9px;
+  }
+
+  *::-webkit-scrollbar-thumb {
+    background: var(--hl-line2);
+    border-radius: 999px;
+    border: 3px solid transparent;
+    background-clip: content-box;
+  }
+
+  *::-webkit-scrollbar-thumb:hover {
+    background: var(--hl-dim);
+    background-clip: content-box;
+  }
+
+  button {
+    cursor: default;
+    font-family: inherit;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--hl-accent);
+    outline-offset: 1px;
+  }
+}
+
+/* Electron 自绘标题栏的拖拽区 */
+.drag {
+  -webkit-app-region: drag;
+}
+
+.no-drag {
+  -webkit-app-region: no-drag;
+}
+
+/**
+ * 长列表的行跳过屏外渲染（rendering-content-visibility）。
+ * 行高固定 32px，所以 contain-intrinsic-size 给个确定值，滚动条不会抖。
+ */
+.hl-row {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 32px;
+}
+
+/* ---------------------------------------------------------------
+   Markdown 正文
+   --------------------------------------------------------------- */
+.md {
+  color: var(--hl-fg2);
+  font-size: 14px;
+  line-height: 1.75;
+  word-break: break-word;
+}
+
+.md > *:first-child {
+  margin-top: 0;
+}
+
+.md h1,
+.md h2,
+.md h3,
+.md h4 {
+  color: var(--hl-fg);
+  font-weight: 600;
+  line-height: 1.35;
+  scroll-margin-top: 24px;
+  letter-spacing: -0.006em;
+}
+
+.md h1 {
+  font-size: 1.55rem;
+  margin: 1.9rem 0 0.8rem;
+}
+
+.md h2 {
+  font-size: 1.18rem;
+  margin: 1.7rem 0 0.6rem;
+  padding-bottom: 0.32rem;
+  border-bottom: 1px solid var(--hl-line);
+}
+
+.md h3 {
+  font-size: 1rem;
+  margin: 1.35rem 0 0.45rem;
+}
+
+.md h4 {
+  font-size: 0.94rem;
+  margin: 1.1rem 0 0.4rem;
+  color: var(--hl-fg2);
+}
+
+.md p {
+  margin: 0.72rem 0;
+}
+
+.md a {
+  color: var(--hl-accent-text);
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+}
+
+.md a:hover {
+  border-bottom-color: currentColor;
+}
+
+.md strong {
+  color: var(--hl-fg);
+  font-weight: 600;
+}
+
+.md ul,
+.md ol {
+  margin: 0.65rem 0;
+  padding-left: 1.35rem;
+}
+
+.md ul {
+  list-style: disc;
+}
+
+.md ol {
+  list-style: decimal;
+}
+
+.md li {
+  margin: 0.24rem 0;
+}
+
+.md li::marker {
+  color: var(--hl-dim);
+}
+
+.md li > ul,
+.md li > ol {
+  margin: 0.2rem 0;
+}
+
+.md blockquote {
+  margin: 0.9rem 0;
+  padding: 0.15rem 0 0.15rem 0.85rem;
+  border-left: 2px solid var(--hl-accent);
+  color: var(--hl-dim);
+}
+
+.md blockquote p {
+  margin: 0.4rem 0;
+}
+
+.md code {
+  font-family: var(--font-mono);
+  font-size: 0.88em;
+  background: var(--hl-panel2);
+  border: 1px solid var(--hl-line);
+  border-radius: 4px;
+  padding: 0.08em 0.32em;
+  color: var(--hl-fg);
+}
+
+.md pre {
+  margin: 0.9rem 0;
+  padding: 0.8rem 0.95rem;
+  background: var(--hl-panel2);
+  border: 1px solid var(--hl-line);
+  border-radius: 7px;
+  overflow-x: auto;
+  line-height: 1.6;
+}
+
+.md pre code {
+  background: none;
+  border: none;
+  padding: 0;
+  font-size: 12.5px;
+  color: var(--hl-fg2);
+}
+
+.md table {
+  width: 100%;
+  margin: 0.9rem 0;
+  border-collapse: collapse;
+  font-size: 13px;
+  display: block;
+  overflow-x: auto;
+}
+
+.md th,
+.md td {
+  border: 1px solid var(--hl-line);
+  padding: 0.38rem 0.6rem;
+  text-align: left;
+}
+
+.md th {
+  background: var(--hl-panel2);
+  color: var(--hl-fg);
+  font-weight: 600;
+}
+
+.md tr:nth-child(even) td {
+  background: color-mix(in srgb, var(--hl-panel2) 55%, transparent);
+}
+
+.md hr {
+  margin: 1.6rem 0;
+  border: none;
+  border-top: 1px solid var(--hl-line);
+}
+
+.md img {
+  max-width: 100%;
+  border-radius: 7px;
+  border: 1px solid var(--hl-line);
+}
+
+.md input[type='checkbox'] {
+  margin-right: 0.4rem;
+  accent-color: var(--hl-accent);
+}
