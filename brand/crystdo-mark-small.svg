@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <linearGradient id="g" x1="0.15" y1="0" x2="0.75" y2="1">
+      <stop offset="0" stop-color="#c3f8ff"/>
+      <stop offset="0.38" stop-color="#6f8cff"/>
+      <stop offset="1" stop-color="#f06ada"/>
+    </linearGradient>
+    <linearGradient id="t" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#161d36"/>
+      <stop offset="1" stop-color="#080c18"/>
+    </linearGradient>
+    <filter id="glow" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="3"/>
+    </filter>
+  </defs>
+  <rect width="64" height="64" rx="15" fill="url(#t)"/>
+  <g filter="url(#glow)" opacity="0.9">
+    <path d="M32 15 L45 30 L32 52 L19 30 Z" fill="url(#g)"/>
+  </g>
+  <path d="M32 18 L43.5 31 L32 49 L20.5 31 Z" fill="url(#g)"/>
+  <path d="M32 18 L43.5 31 L32 31 Z" fill="#ffffff" opacity="0.5"/>
+  <path d="M20.5 31 L32 31 L32 49 Z" fill="#ffffff" opacity="0.14"/>
+  <path d="M32 18 L20.5 31 M32 18 L43.5 31 M20.5 31 L43.5 31"
+        stroke="#ffffff" stroke-opacity="0.55" stroke-width="1.1"/>
+  <rect x="0.6" y="0.6" width="62.8" height="62.8" rx="14.4"
+        fill="none" stroke="#ffffff" stroke-opacity="0.13" stroke-width="1.2"/>
+</svg>

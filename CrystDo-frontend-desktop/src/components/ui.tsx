@@ -114,6 +114,25 @@ const ICONS = {
     </>
   ),
   arrowLeft: <path d="M15 5 8 12l7 7" />,
+  home: (
+    <>
+      <path d="m4.5 10.5 7.5-6 7.5 6" />
+      <path d="M6.5 9.5V19h11V9.5" />
+      <path d="M10.5 19v-4.5h3V19" />
+    </>
+  ),
+  calendar: (
+    <>
+      <rect x="4" y="5.5" width="16" height="14" rx="2" />
+      <path d="M4 10h16M8.5 3.5v4M15.5 3.5v4" />
+    </>
+  ),
+  sparkle: (
+    <>
+      <path d="M12 3.6 13.5 9l5.4 1.5-5.4 1.5L12 17.4l-1.5-5.4L5.1 10.5 10.5 9 12 3.6Z" />
+      <path d="m18.4 15.4.6 1.9 1.9.6-1.9.6-.6 1.9-.6-1.9-1.9-.6 1.9-.6.6-1.9Z" />
+    </>
+  ),
 
 } satisfies Record<string, ReactNode>
 

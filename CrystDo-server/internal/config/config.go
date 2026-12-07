@@ -8,9 +8,9 @@ import (
 
 // Config 是服务的全部外部配置，来自环境变量。
 type Config struct {
-	Addr        string // 监听地址，默认 127.0.0.1:8787
-	LogLevel    string // debug / info / warn / error
-	DBDSN       string // MySQL DSN，serve / createuser / passwd 都必填
+	Addr     string // 监听地址，默认 127.0.0.1:8787
+	LogLevel string // debug / info / warn / error
+	DBDSN    string // MySQL DSN，serve / createuser / passwd 都必填
 
 	JWTSecret         string
 	MasterKey         string
@@ -18,6 +18,7 @@ type Config struct {
 	AccessTTL         time.Duration
 	RefreshTTL        time.Duration
 	LLMTimeout        time.Duration
+	CodeTopBase       string // 题源根地址；自建镜像或测试时可覆盖
 }
 
 // Load 读取环境变量。缺省值只覆盖开发环境需要的部分。
@@ -45,6 +46,7 @@ func Load() (Config, error) {
 		AccessTTL:         accessTTL,
 		RefreshTTL:        refreshTTL,
 		LLMTimeout:        llmTimeout,
+		CodeTopBase:       env("CRYSTDO_CODETOP_BASE", "https://codetop.cc"),
 	}, nil
 }
 

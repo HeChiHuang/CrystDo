@@ -1,0 +1,377 @@
+@import 'tailwindcss';
+
+/* ---------------------------------------------------------------
+   主题变量：dark 为默认（<html class="dark">），亮色由 .dark 移除切换。
+   所有组件只用语义色名，不写死十六进制，切换主题时零改动。
+   --------------------------------------------------------------- */
+:root {
+  color-scheme: light;
+
+  --hl-canvas: #f5f6f8;
+  --hl-surface: #ffffff;
+  --hl-surface-2: #eef1f4;
+  --hl-surface-3: #e5e9ee;
+  --hl-line: #dde2e8;
+  --hl-line-strong: #c8d0d9;
+  --hl-ink: #17202b;
+  --hl-ink-2: #3c4854;
+  --hl-muted: #6b7785;
+  --hl-accent: #2563eb;
+  --hl-accent-soft: rgba(37, 99, 235, 0.1);
+  --hl-accent-ink: #1d4ed8;
+  --hl-danger: #d1443c;
+  --hl-danger-soft: rgba(209, 68, 60, 0.1);
+  --hl-ok: #1a7f55;
+  --hl-warn: #a86413;
+  --hl-shadow: 0 1px 2px rgba(16, 24, 40, 0.06), 0 8px 24px -12px rgba(16, 24, 40, 0.18);
+}
+
+.dark {
+  color-scheme: dark;
+
+  --hl-canvas: #0d1117;
+  --hl-surface: #141a22;
+  --hl-surface-2: #1a212a;
+  --hl-surface-3: #222b36;
+  --hl-line: #232c37;
+  --hl-line-strong: #2f3a47;
+  --hl-ink: #e7edf4;
+  --hl-ink-2: #c2ccd8;
+  --hl-muted: #8b98a6;
+  --hl-accent: #6ea8fe;
+  --hl-accent-soft: rgba(110, 168, 254, 0.14);
+  --hl-accent-ink: #a8c8ff;
+  --hl-danger: #f0776e;
+  --hl-danger-soft: rgba(240, 119, 110, 0.13);
+  --hl-ok: #4ecb8d;
+  --hl-warn: #e0a458;
+  --hl-shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 12px 32px -16px rgba(0, 0, 0, 0.7);
+}
+
+@theme inline {
+  --color-canvas: var(--hl-canvas);
+  --color-surface: var(--hl-surface);
+  --color-surface-2: var(--hl-surface-2);
+  --color-surface-3: var(--hl-surface-3);
+  --color-line: var(--hl-line);
+  --color-line-strong: var(--hl-line-strong);
+  --color-ink: var(--hl-ink);
+  --color-ink-2: var(--hl-ink-2);
+  --color-muted: var(--hl-muted);
+  --color-accent: var(--hl-accent);
+  --color-accent-soft: var(--hl-accent-soft);
+  --color-accent-ink: var(--hl-accent-ink);
+  --color-danger: var(--hl-danger);
+  --color-danger-soft: var(--hl-danger-soft);
+  --color-ok: var(--hl-ok);
+  --color-warn: var(--hl-warn);
+
+  --font-sans: 'Inter', 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', 'Cascadia Code', Consolas, 'Courier New', monospace;
+}
+
+@layer base {
+  /* 手机端用「整页滚动」而不是内层容器滚动，iOS 上的惯性/键盘行为才正常 */
+  html,
+  body,
+  #root {
+    min-height: 100%;
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    margin: 0;
+    background: var(--hl-canvas);
+    color: var(--hl-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection {
+    background: var(--hl-accent-soft);
+    color: var(--hl-ink);
+  }
+
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--hl-line-strong) transparent;
+  }
+
+  *::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+
+  *::-webkit-scrollbar-thumb {
+    background: var(--hl-line-strong);
+    border-radius: 999px;
+    border: 3px solid transparent;
+    background-clip: content-box;
+  }
+
+  *::-webkit-scrollbar-thumb:hover {
+    background: var(--hl-muted);
+    background-clip: content-box;
+  }
+
+  button {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--hl-accent);
+    outline-offset: 2px;
+  }
+}
+
+/* ---------------------------------------------------------------
+   Markdown 正文排版（没有引入 typography 插件，手写一套够用的）
+   --------------------------------------------------------------- */
+.md {
+  color: var(--hl-ink-2);
+  font-size: 15.5px;
+  line-height: 1.85;
+  word-break: break-word;
+}
+
+.md > *:first-child {
+  margin-top: 0;
+}
+
+.md h1,
+.md h2,
+.md h3,
+.md h4 {
+  color: var(--hl-ink);
+  font-weight: 650;
+  line-height: 1.35;
+  scroll-margin-top: 88px;
+  letter-spacing: -0.01em;
+}
+
+.md h1 {
+  font-size: 1.85rem;
+  margin: 2.2rem 0 1rem;
+}
+
+.md h2 {
+  font-size: 1.4rem;
+  margin: 2rem 0 0.85rem;
+  padding-bottom: 0.4rem;
+  border-bottom: 1px solid var(--hl-line);
+}
+
+.md h3 {
+  font-size: 1.13rem;
+  margin: 1.6rem 0 0.6rem;
+}
+
+.md h4 {
+  font-size: 1rem;
+  margin: 1.3rem 0 0.5rem;
+  color: var(--hl-ink-2);
+}
+
+.md p {
+  margin: 0.9rem 0;
+}
+
+.md a {
+  color: var(--hl-accent);
+  text-decoration: none;
+  border-bottom: 1px solid var(--hl-accent-soft);
+}
+
+.md a:hover {
+  border-bottom-color: var(--hl-accent);
+}
+
+.md strong {
+  color: var(--hl-ink);
+  font-weight: 650;
+}
+
+.md em {
+  color: var(--hl-ink);
+}
+
+.md ul,
+.md ol {
+  margin: 0.85rem 0;
+  padding-left: 1.5rem;
+}
+
+.md ul {
+  list-style: disc;
+}
+
+.md ol {
+  list-style: decimal;
+}
+
+.md li {
+  margin: 0.35rem 0;
+}
+
+.md li::marker {
+  color: var(--hl-muted);
+}
+
+.md li > ul,
+.md li > ol {
+  margin: 0.3rem 0;
+}
+
+.md blockquote {
+  margin: 1.1rem 0;
+  padding: 0.2rem 0 0.2rem 1rem;
+  border-left: 3px solid var(--hl-accent);
+  color: var(--hl-muted);
+  background: var(--hl-accent-soft);
+  border-radius: 0 6px 6px 0;
+}
+
+.md blockquote p {
+  margin: 0.5rem 0;
+}
+
+.md code {
+  font-family: var(--font-mono);
+  font-size: 0.87em;
+  background: var(--hl-surface-2);
+  border: 1px solid var(--hl-line);
+  border-radius: 5px;
+  padding: 0.12em 0.38em;
+  color: var(--hl-ink);
+}
+
+.md pre {
+  margin: 1.1rem 0;
+  padding: 0.95rem 1.1rem;
+  background: var(--hl-surface-2);
+  border: 1px solid var(--hl-line);
+  border-radius: 10px;
+  overflow-x: auto;
+  line-height: 1.65;
+}
+
+.md pre code {
+  background: none;
+  border: none;
+  padding: 0;
+  font-size: 13px;
+  color: var(--hl-ink-2);
+}
+
+.md table {
+  width: 100%;
+  margin: 1.2rem 0;
+  border-collapse: collapse;
+  font-size: 14.5px;
+  display: block;
+  overflow-x: auto;
+}
+
+.md th,
+.md td {
+  border: 1px solid var(--hl-line);
+  padding: 0.5rem 0.75rem;
+  text-align: left;
+}
+
+.md th {
+  background: var(--hl-surface-2);
+  color: var(--hl-ink);
+  font-weight: 600;
+}
+
+.md tr:nth-child(even) td {
+  background: color-mix(in srgb, var(--hl-surface-2) 45%, transparent);
+}
+
+.md hr {
+  margin: 2rem 0;
+  border: none;
+  border-top: 1px solid var(--hl-line);
+}
+
+.md img {
+  max-width: 100%;
+  border-radius: 10px;
+  border: 1px solid var(--hl-line);
+}
+
+.md input[type='checkbox'] {
+  margin-right: 0.45rem;
+  accent-color: var(--hl-accent);
+}
+
+/* ---------------------------------------------------------------
+   手机端 / iOS PWA 专用
+   --------------------------------------------------------------- */
+
+/* 刘海与底部 Home 指示条 */
+.pt-safe {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+.pb-safe {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+/* 底部弹出面板：保留 16px 呼吸空间，同时避开 Home 指示条 */
+.pb-sheet {
+  padding-bottom: max(16px, env(safe-area-inset-bottom, 0px));
+}
+
+body {
+  /* iOS 点击元素会闪一下灰色，去掉它，改用自己的 active: 状态 */
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior-y: none;
+}
+
+/*
+ * iOS Safari 在输入框字体小于 16px 时会把整个页面放大，而且不会自己缩回来。
+ * 这里钉死 16px（需要 !important 才能压过 Tailwind 的 text-sm）。
+ */
+@media (max-width: 639px) {
+  input,
+  textarea,
+  select {
+    font-size: 16px !important;
+  }
+}
+
+/* 手机屏上正文放大约一档，行距更松 */
+@media (max-width: 639px) {
+  .md {
+    font-size: 16px;
+    line-height: 1.9;
+  }
+
+  .md h1 {
+    font-size: 1.55rem;
+    margin: 1.6rem 0 0.8rem;
+  }
+
+  .md h2 {
+    font-size: 1.25rem;
+    margin: 1.6rem 0 0.7rem;
+  }
+
+  .md pre {
+    font-size: 13px;
+  }
+}
+
+/* 吸顶表头会盖住锚点，从大纲跳转时留出空间 */
+.md h1,
+.md h2,
+.md h3,
+.md h4 {
+  scroll-margin-top: 76px;
+}

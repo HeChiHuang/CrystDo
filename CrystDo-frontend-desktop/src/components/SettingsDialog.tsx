@@ -2,6 +2,9 @@ import { useEffect, useMemo, useState } from 'react'
 import { ApiError, api, clearTokens, getAccessToken, getBaseUrl, setBaseUrl } from '../api/client'
 import type { AuthUser, ProviderView } from '../api/client'
 import { Icon } from './ui'
+import { getFxLevel, setFxLevel } from '../lib/fx'
+import type { FxLevel } from '../lib/fx'
+import { setAskImportTarget, shouldAskImportTarget } from '../lib/prefs'
 
 interface FormState {
   id?: string
@@ -27,7 +30,7 @@ function errorText(err: unknown): string {
 }
 
 export default function SettingsDialog({ onClose }: { onClose: () => void }) {
-  const [tab, setTab] = useState<'model' | 'server'>('model')
+  const [tab, setTab] = useState<'model' | 'server' | 'appearance'>('model')
 
   const [baseUrlDraft, setBaseUrlDraft] = useState(getBaseUrl())
   const [user, setUser] = useState<AuthUser | null>(null)
@@ -83,6 +86,7 @@ export default function SettingsDialog({ onClose }: { onClose: () => void }) {
       setUser(result.user)
       setLoginPassword('')
       await loadProviders()
+      window.dispatchEvent(new Event('crystdo:auth-changed'))
       flash(`已登录：${result.user.handle}`)
     } catch (err) {
       flash(errorText(err))
@@ -96,6 +100,7 @@ export default function SettingsDialog({ onClose }: { onClose: () => void }) {
     setUser(null)
     setProviders([])
     setForm(null)
+    window.dispatchEvent(new Event('crystdo:auth-changed'))
     flash('已退出登录')
   }
 
@@ -184,7 +189,7 @@ export default function SettingsDialog({ onClose }: { onClose: () => void }) {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-6">
-      <div className="relative flex h-[560px] w-[780px] max-w-full flex-col overflow-hidden rounded-xl border border-line bg-panel shadow-2xl">
+      <div className="relative flex h-[560px] w-[780px] max-w-full flex-col overflow-hidden rounded-xl border border-line/70 bg-panel/85 shadow-2xl backdrop-blur-2xl">
         <header className="flex h-11 shrink-0 items-center gap-3 border-b border-line px-4">
           <span className="text-[13px] font-medium text-fg">设置</span>
           {message ? <span className="text-[11px] text-warn">{message}</span> : null}
@@ -204,13 +209,14 @@ export default function SettingsDialog({ onClose }: { onClose: () => void }) {
               [
                 ['model', '模型'],
                 ['server', '服务端'],
+                ['appearance', '外观'],
               ] as const
             ).map(([key, label]) => (
               <button
                 key={key}
                 type="button"
                 onClick={() => setTab(key)}
-                aria-label={key === 'model' ? '模型页' : '服务端页'}
+                aria-label={key === 'model' ? '模型页' : key === 'server' ? '服务端页' : '外观页'}
                 className={`mb-0.5 flex h-7 w-full items-center rounded-md px-2 text-left text-[12px] transition-colors ${
                   tab === key ? 'bg-panel3 text-fg' : 'text-dim hover:bg-panel2 hover:text-fg2'
                 }`}
@@ -221,7 +227,9 @@ export default function SettingsDialog({ onClose }: { onClose: () => void }) {
           </nav>
 
           <div className="min-w-0 flex-1 overflow-y-auto p-4">
-            {tab === 'server' ? (
+            {tab === 'appearance' ? (
+              <AppearancePanel />
+            ) : tab === 'server' ? (
               <section className="space-y-4">
                 <div>
                   <label className="mb-1 block text-[11px] text-dim">服务端地址</label>
@@ -410,7 +418,7 @@ function ProviderForm({
 
   return (
     <div className="absolute inset-0 flex items-center justify-center bg-black/40 p-6">
-      <div className="w-[460px] rounded-xl border border-line bg-panel p-4 shadow-2xl">
+      <div className="w-[460px] rounded-xl border border-line/70 bg-panel/85 p-4 shadow-2xl backdrop-blur-2xl">
         <div className="mb-3 flex items-center">
           <span className="text-[12.5px] font-medium text-fg">{form.id ? '编辑模型' : '添加模型'}</span>
           <button
@@ -519,5 +527,92 @@ function Field({
         className="h-8 w-full rounded-md border border-line bg-bg px-2 text-[12px] text-fg outline-none focus:border-line2"
       />
     </label>
+  )
+}
+
+function AppearancePanel() {
+  const [level, setLevelState] = useState<FxLevel>(() => getFxLevel())
+  const [askImport, setAskImport] = useState(() => shouldAskImportTarget())
+  const change = (next: FxLevel) => {
+    setFxLevel(next)
+    setLevelState(next)
+  }
+  const on = level !== 'off'
+
+  return (
+    <section className="space-y-4">
+      <div className="rounded-lg border border-line p-3">
+        <div className="flex items-start">
+          <div>
+            <p className="text-[12.5px] font-medium text-fg">酷炫模式</p>
+            <p className="mt-0.5 text-[10.5px] leading-relaxed text-dim">
+              粒子星图、鼠标光晕、点击爆点。默认关闭。
+            </p>
+          </div>
+          <button
+            type="button"
+            role="switch"
+            aria-checked={on}
+            aria-label="酷炫模式"
+            onClick={() => change(on ? 'off' : 'full')}
+            className={`relative ml-auto mt-0.5 h-5 w-9 shrink-0 rounded-full transition-colors ${on ? 'bg-accent' : 'bg-panel3'}`}
+          >
+            <span
+              className={`absolute top-0.5 left-0.5 h-4 w-4 rounded-full bg-white shadow transition-transform ${on ? 'translate-x-4' : ''}`}
+            />
+          </button>
+        </div>
+        {on ? (
+          <div className="mt-3 flex items-center gap-2">
+            <span className="text-[10.5px] text-dim">强度</span>
+            {(
+              [
+                ['soft', '柔和'],
+                ['full', '全开'],
+              ] as const
+            ).map(([value, label]) => (
+              <button
+                key={value}
+                type="button"
+                onClick={() => change(value)}
+                className={`h-6 rounded-md px-2 text-[10.5px] transition-colors ${
+                  level === value ? 'bg-accent text-white' : 'border border-line text-fg2 hover:border-line2 hover:text-fg'
+                }`}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        ) : null}
+      </div>
+      <div className="rounded-lg border border-line p-3">
+        <div className="flex items-start">
+          <div>
+            <p className="text-[12.5px] font-medium text-fg">导入时询问目录</p>
+            <p className="mt-0.5 text-[10.5px] leading-relaxed text-dim">
+              导入 .md 前先确认放进哪个目录
+            </p>
+          </div>
+          <button
+            type="button"
+            role="switch"
+            aria-checked={askImport}
+            aria-label="导入时询问目录"
+            onClick={() => {
+              setAskImportTarget(!askImport)
+              setAskImport(!askImport)
+            }}
+            className={`relative ml-auto mt-0.5 h-5 w-9 shrink-0 rounded-full transition-colors ${askImport ? 'bg-accent' : 'bg-panel3'}`}
+          >
+            <span
+              className={`absolute top-0.5 left-0.5 h-4 w-4 rounded-full bg-white shadow transition-transform ${askImport ? 'translate-x-4' : ''}`}
+            />
+          </button>
+        </div>
+      </div>
+      <p className="text-[10.5px] leading-relaxed text-dim">
+        以上都是本机偏好，不会同步到服务端；关掉应用后仍会记住选择。
+      </p>
+    </section>
   )
 }

@@ -66,6 +66,7 @@ curl.exe http://127.0.0.1:8787/api/v1/healthz
 | `CRYSTDO_REFRESH_TTL` | `720h` | refresh token 有效期（30 天滑动） |
 | `CRYSTDO_MASTER_KEY` | 空 | 32 字节 base64，加密用户的 API Key；为空时 `/api/v1/llm/*` 不注册 |
 | `CRYSTDO_LLM_TIMEOUT` | `120s` | 调模型接口的超时 |
+| `CRYSTDO_CODETOP_BASE` | `https://codetop.cc` | 题源根地址；自建镜像时改这里 |
 
 ## 接口
 
@@ -91,9 +92,23 @@ curl.exe http://127.0.0.1:8787/api/v1/healthz
 | POST | `/api/v1/llm/providers/{id}/test` | 发一次最小请求验证 key / 模型 |
 | POST | `/api/v1/llm/chat` | `{provider_id?, messages, temperature?, max_tokens?, json?}` |
 | POST | `/api/v1/diagrams/generate` | `{title, content, feedback?, previous_spec?}` → `{spec}` |
+| GET | `/api/v1/library` | 整库快照 `{library_version, sections, contents}` |
+| PUT | `/api/v1/library` | 整库覆盖 `{base_version, sections, contents}`；409 = 版本冲突 |
 
 key 用 AES-256-GCM 加密后存库（`api_key_enc`），主密钥在 `CRYSTDO_MASTER_KEY`；
 客户端永远拿不到明文。
+
+### 题源（CodeTop）
+
+| 方法 | 路径 | 说明 |
+| --- | --- | --- |
+| GET | `/api/v1/codetop/search?q=` | 后端代理搜索，10 分钟缓存；上游故障返回 502 `codetop_unavailable` |
+| GET | `/api/v1/codetop/mastery` | 我标记过的题 |
+| PUT | `/api/v1/codetop/mastery/{questionID}` | 幂等标记 `{leetcode_no, title, difficulty, mastery}` |
+| DELETE | `/api/v1/codetop/mastery/{questionID}` | 204 |
+
+`mastery` 取 `todo`（未开始）/ `learning`（在学）/ `review`（待复习）/ `mastered`（已掌握）。
+只存标记与题号快照，不存题干——见 [08-codetop.md](../CrystDo-One/product/08-codetop.md)。
 
 ```powershell
 # 生成一个主密钥
@@ -102,7 +117,7 @@ node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"
 
 错误统一 `{"error":{"code","message","details"}}`，`code` 取值：
 `invalid_credentials`、`too_many_attempts`、`token_expired`、`token_reused`、
-`unauthorized`、`user_disabled`、`invalid_argument`、`internal`。
+`unauthorized`、`user_disabled`、`invalid_argument`、`codetop_unavailable`、`internal`。
 
 ## 目录
 

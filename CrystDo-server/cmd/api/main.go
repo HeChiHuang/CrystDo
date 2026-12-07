@@ -16,9 +16,16 @@ import (
 	"time"
 
 	"crystdo/server/internal/auth"
+	"crystdo/server/internal/codetop"
 	"crystdo/server/internal/config"
 	"crystdo/server/internal/httpapi"
+	"crystdo/server/internal/interview"
+	"crystdo/server/internal/library"
 	"crystdo/server/internal/llm"
+	"crystdo/server/internal/mastery"
+	"crystdo/server/internal/metrics"
+	"crystdo/server/internal/plan"
+	"crystdo/server/internal/resume"
 	"crystdo/server/internal/store"
 )
 
@@ -144,13 +151,51 @@ func runServe(args []string) error {
 		llmService = llm.NewService(store.NewLLMRepo(db), cipher, llm.NewClient(cfg.LLMTimeout))
 	}
 
+	libraryService := library.NewService(store.NewLibraryRepo(db))
+	planService := plan.NewService(store.NewPlanRepo(db))
+	resumeService := resume.NewService(store.NewResumeRepo(db))
+	masteryService := mastery.NewService(store.NewMasteryRepo(db))
+	codeTopClient := codetop.NewClient(cfg.CodeTopBase)
+
+	var interviewService *interview.Service
+	if llmService != nil {
+		interviewService = interview.NewService(store.NewInterviewRepo(db), llmService)
+	}
+
+	registry := metrics.NewRegistry()
+	registry.Gauge("crystdo_db_open_connections", "数据库打开的连接数", func() float64 {
+		return float64(db.Stats().OpenConnections)
+	})
+	registry.Gauge("crystdo_db_in_use_connections", "数据库使用中的连接数", func() float64 {
+		return float64(db.Stats().InUse)
+	})
+	registry.Gauge("crystdo_db_wait_count", "等待数据库连接的累计次数", func() float64 {
+		return float64(db.Stats().WaitCount)
+	})
+	registry.Gauge("crystdo_db_wait_seconds_total", "等待数据库连接的累计秒数", func() float64 {
+		return db.Stats().WaitDuration.Seconds()
+	})
+
 	srv := &http.Server{
-		Addr:              cfg.Addr,
-		Handler:           httpapi.NewRouter(httpapi.Deps{Logger: logger, Version: version, Auth: svc, LLM: llmService}),
+		Addr: cfg.Addr,
+		Handler: httpapi.NewRouter(httpapi.Deps{
+			Logger:    logger,
+			Version:   version,
+			Auth:      svc,
+			LLM:       llmService,
+			Library:   libraryService,
+			Interview: interviewService,
+			Plan:      planService,
+			Resume:    resumeService,
+			CodeTop:   codeTopClient,
+			Mastery:   masteryService,
+			Metrics:   registry,
+		}),
 		ReadHeaderTimeout: 5 * time.Second,
 		ReadTimeout:       30 * time.Second,
-		WriteTimeout:      60 * time.Second,
-		IdleTimeout:       120 * time.Second,
+		// SSE 需要长连接：不设 WriteTimeout，由 handler 自己的 context 控制
+		WriteTimeout: 0,
+		IdleTimeout:  120 * time.Second,
 	}
 
 	errCh := make(chan error, 1)

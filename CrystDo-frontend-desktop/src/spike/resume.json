@@ -1,0 +1,11 @@
+{
+  "x": 160,
+  "y": 30,
+  "width": 794,
+  "height": 1722,
+  "deltaSetLike": {
+    "ROOT": { "x": -999999, "y": -999999, "z": 0, "id": "ROOT", "key": "entry", "width": 0, "height": 0, "attrs": {}, "children": ["demo_name", "demo_role"] },
+    "demo_name": { "x": 533, "y": 68, "z": 0, "id": "demo_name", "key": "text", "width": 120, "height": 40, "attrs": { "DATA": "[{\"chars\":[{\"char\":\"张三\",\"config\":{\"SIZE\":\"24\",\"WEIGHT\":\"bold\"}}],\"config\":{\"LINE_HEIGHT\":\"1.1\"}}]" }, "children": [] },
+    "demo_role": { "x": 474, "y": 112, "z": 0, "id": "demo_role", "key": "text", "width": 240, "height": 26, "attrs": { "DATA": "[{\"chars\":[{\"char\":\"后端开发 / 示例简历\",\"config\":{\"SIZE\":\"13\",\"COLOR\":\"#4E5969\"}}],\"config\":{\"LINE_HEIGHT\":\"1.2\"}}]" }, "children": [] }
+  }
+}

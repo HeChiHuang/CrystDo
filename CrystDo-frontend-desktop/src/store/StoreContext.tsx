@@ -3,6 +3,8 @@ import type { ReactNode } from 'react'
 import type { AppData, DocNode, Progress, Profile, Section, TreeNode } from '../types'
 import { createSeedData } from '../seed'
 import { loadData, saveData, saveDataSync } from './storage'
+import { initialize, overwriteServer as overwriteRemote, pullServer, push, schedule, subscribeSync } from './sync'
+import type { SyncStatus } from './sync'
 import { newId } from '../lib/id'
 import { isFolder, resolveFolders } from '../lib/tree'
 
@@ -30,6 +32,12 @@ export interface StoreValue {
 
   replaceAll: (data: AppData) => void
   resetToSeed: () => void
+
+  /** 同步状态：off = 未登录/本地模式 */
+  syncStatus: SyncStatus
+  syncNow: () => void
+  pullFromServer: () => Promise<void>
+  overwriteServer: () => Promise<void>
 }
 
 const StoreContext = createContext<StoreValue | null>(null)
@@ -67,10 +75,14 @@ function findFolderChildren(data: AppData, sectionId: string, path: string[]): T
 export function StoreProvider({ children }: { children: ReactNode }) {
   const [data, setData] = useState<AppData | null>(null)
   const [dataPath, setDataPath] = useState('')
+  const [syncStatus, setSyncStatus] = useState<SyncStatus>('off')
   const latest = useRef<AppData | null>(null)
+  const initialized = useRef(false)
   latest.current = data
 
-  // 启动时从磁盘（或 localStorage）读一次
+  useEffect(() => subscribeSync(setSyncStatus), [])
+
+  // 启动时从磁盘（或 localStorage）读一次，然后尝试连后端
   useEffect(() => {
     let alive = true
     void (async () => {
@@ -78,10 +90,29 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       if (!alive) return
       setData(loaded)
       if (window.hl) setDataPath(await window.hl.dataPath())
+
+      const remote = await initialize(loaded)
+      if (!alive) return
+      if (remote) setData(remote)
+      initialized.current = true
     })()
     return () => {
       alive = false
     }
+  }, [])
+
+  // 登录/退出后重新连一次（设置页会派发这个事件）
+  useEffect(() => {
+    const onAuth = () => {
+      const current = latest.current
+      if (!current) return
+      void (async () => {
+        const remote = await initialize(current)
+        if (remote) setData(remote)
+      })()
+    }
+    window.addEventListener('crystdo:auth-changed', onAuth)
+    return () => window.removeEventListener('crystdo:auth-changed', onAuth)
   }, [])
 
   // 防抖写盘
@@ -89,6 +120,12 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     if (!data) return
     const timer = setTimeout(() => void saveData(data), 350)
     return () => clearTimeout(timer)
+  }, [data])
+
+  // 本地改了就排队同步（防抖 2 秒）
+  useEffect(() => {
+    if (!data || !initialized.current) return
+    schedule(data)
   }, [data])
 
   // 关窗口前把没写完的那一次补上
@@ -272,6 +309,21 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   const resetToSeed = useCallback(() => setData(createSeedData()), [])
 
+  const syncNow = useCallback(() => {
+    if (latest.current) void push(latest.current)
+  }, [])
+
+  const pullFromServer = useCallback(async () => {
+    const current = latest.current
+    if (!current) return
+    const remote = await pullServer(current)
+    if (remote) setData(remote)
+  }, [])
+
+  const overwriteServer = useCallback(async () => {
+    if (latest.current) await overwriteRemote(latest.current)
+  }, [])
+
   const value = useMemo<StoreValue | null>(
     () =>
       data
@@ -294,6 +346,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
             getContent,
             replaceAll,
             resetToSeed,
+            syncStatus,
+            syncNow,
+            pullFromServer,
+            overwriteServer,
           }
         : null,
     [
@@ -315,6 +371,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       getContent,
       replaceAll,
       resetToSeed,
+      syncStatus,
+      syncNow,
+      pullFromServer,
+      overwriteServer,
     ],
   )
 

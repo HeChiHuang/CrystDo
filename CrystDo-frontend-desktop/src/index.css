@@ -331,3 +331,51 @@
   margin-right: 0.4rem;
   accent-color: var(--hl-accent);
 }
+
+/* ---------------------------------------------------------------
+   酷炫模式：面板半透明，让底层粒子/光晕透出来。
+   只改颜色变量，不动任何组件。
+   --------------------------------------------------------------- */
+html[data-fx] {
+  --hl-bg: rgba(23, 24, 28, 0.35);
+  --hl-panel: #1c1d22;
+  --hl-panel2: #232429;
+}
+
+html[data-fx]:not(.dark) {
+  --hl-bg: rgba(246, 246, 247, 0.6);
+  --hl-panel: #ffffff;
+  --hl-panel2: #f2f3f4;
+}
+
+/* 欢迎卡片：从右侧滑入 */
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateX(18px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.welcome-toast {
+  animation: toast-in 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@layer components {
+  .lift {
+    transition: transform 160ms ease, box-shadow 160ms ease, border-color 160ms ease;
+  }
+  .lift:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 10px 28px -14px rgba(0, 0, 0, 0.35);
+  }
+  .glass-edge {
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  }
+}
+
+html[data-fx] .glass-tint {
+  background: rgba(23, 24, 28, 0.45) !important;
+}

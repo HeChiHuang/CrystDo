@@ -80,7 +80,7 @@ export function SearchDialog({ open, onClose }: { open: boolean; onClose: () => 
         if (e.target === e.currentTarget) onClose()
       }}
     >
-      <div className="w-full max-w-[540px] overflow-hidden rounded-lg border border-line bg-panel shadow-[var(--hl-shadow)]">
+      <div className="w-full max-w-[540px] overflow-hidden rounded-lg border border-line/70 bg-panel/85 shadow-[var(--hl-shadow)] backdrop-blur-2xl">
         <div className="flex items-center gap-2 border-b border-line px-3">
           <Icon name="search" className="h-3.5 w-3.5 text-dim" />
           <input

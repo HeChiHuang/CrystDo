@@ -7,8 +7,31 @@ const { spawn } = require('node:child_process')
 const { randomUUID } = require('node:crypto')
 const { pathToFileURL } = require('node:url')
 
+// 这台机器上 Chromium sandbox 无法初始化，打包后也要显式关掉
+if (process.platform === 'win32') {
+  app.commandLine.appendSwitch('no-sandbox')
+}
+
 const devUrl = process.env.VITE_DEV_SERVER_URL || ''
 const isDev = Boolean(devUrl)
+
+/** 内嵌题源只认这一个域；子域留出来是给 cdn / api 用的 */
+function isCodeTopUrl(url) {
+  try {
+    const { protocol, hostname } = new URL(url)
+    return protocol === 'https:' && (hostname === 'codetop.cc' || hostname.endsWith('.codetop.cc'))
+  } catch {
+    return false
+  }
+}
+
+/** 窗口/任务栏图标：开发时取工程里的 build/icon.ico，打包后在 resources 下 */
+function appIcon() {
+  const p = app.isPackaged
+    ? path.join(process.resourcesPath, 'icon.ico')
+    : path.join(app.getAppPath(), 'build', 'icon.ico')
+  return fsSync.existsSync(p) ? p : undefined
+}
 
 /** 数据目录：开发时在工程旁边（C:\CrystDo\data），打包后在 userData 下 */
 function dataDir() {
@@ -217,12 +240,15 @@ async function createWindow() {
     frame: false, // 自绘标题栏
     backgroundColor: nativeTheme.shouldUseDarkColors ? '#17181c' : '#f7f7f8',
     title: 'CrystDo',
+    icon: appIcon(),
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
       contextIsolation: true,
       nodeIntegration: false,
       sandbox: true,
       spellcheck: false,
+      // CodeTop 页要内嵌原站；权限面在下面的 will-attach-webview 里再收一次
+      webviewTag: true,
     },
   })
 
@@ -258,6 +284,30 @@ async function createWindow() {
   mainWindow.webContents.setWindowOpenHandler(({ url }) => {
     if (/^https?:\/\//i.test(url)) shell.openExternal(url)
     return { action: 'deny' }
+  })
+
+  // 内嵌页是第三方内容：不给 preload、不给 Node，也只允许停在自己的域名上。
+  // 挡不住的话，一个被投毒的页面就能拿着 preload 的桥接去读本地数据。
+  mainWindow.webContents.on('will-attach-webview', (event, webPreferences, params) => {
+    delete webPreferences.preload
+    webPreferences.nodeIntegration = false
+    webPreferences.contextIsolation = true
+    webPreferences.sandbox = true
+    if (params.src && !isCodeTopUrl(params.src)) event.preventDefault()
+  })
+
+  mainWindow.webContents.on('did-attach-webview', (_event, guest) => {
+    // 题面里点「去 LeetCode」不在内嵌页里漂走，交给系统浏览器
+    guest.setWindowOpenHandler(({ url }) => {
+      if (/^https?:\/\//i.test(url)) shell.openExternal(url)
+      return { action: 'deny' }
+    })
+    guest.on('will-navigate', (event, url) => {
+      if (!isCodeTopUrl(url)) {
+        event.preventDefault()
+        if (/^https?:\/\//i.test(url)) shell.openExternal(url)
+      }
+    })
   })
 
   if (isDev) {

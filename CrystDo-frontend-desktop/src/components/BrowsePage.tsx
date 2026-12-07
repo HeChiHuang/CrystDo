@@ -3,6 +3,8 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useStore } from '../store/StoreContext'
 import { useDialog } from './DialogProvider'
 import { Dropdown, Icon } from './ui'
+import { ImportDialog } from './ImportDialog'
+import { setAskImportTarget, shouldAskImportTarget } from '../lib/prefs'
 import type { MenuItem } from './ui'
 import type { DocNode, FolderNode, TreeNode } from '../types'
 import { childrenOf, collectTags, countDocs, flattenDocs, resolveFolders } from '../lib/tree'
@@ -20,6 +22,7 @@ export function BrowsePage() {
   const dialog = useDialog()
   const navigate = useNavigate()
   const [activeTag, setActiveTag] = useState<string | null>(null)
+  const [pendingImport, setPendingImport] = useState<File[] | null>(null)
   const fileRef = useRef<HTMLInputElement>(null)
 
   const section = data.sections.find((s) => s.id === sectionId)
@@ -97,13 +100,13 @@ export function BrowsePage() {
     navigate(`/s/${section.id}/d/${id}`)
   }
 
-  /** 把本地 .md 文件导入当前目录：标题优先取文件里的一级标题 */
-  const handleImportFiles = async (files: File[]) => {
+  /** 把 .md 文件导到指定目录：标题优先取文件里的一级标题 */
+  const importFiles = async (files: File[], target: string[]) => {
     let count = 0
     for (const file of files) {
       const text = await file.text()
       if (!text.trim()) continue
-      const id = addDoc(section.id, folderIds)
+      const id = addDoc(section.id, target)
       const heading = text.match(/^\s{0,3}#\s+(.+)$/m)?.[1]?.trim()
       const baseName = file.name.replace(/\.(md|markdown|txt)$/i, '')
       renameNode(section.id, id, heading || baseName || '未命名文档')
@@ -111,6 +114,15 @@ export function BrowsePage() {
       count += 1
     }
     if (count > 0) setActiveTag(null)
+  }
+
+  const handleImportFiles = async (files: File[]) => {
+    if (files.length === 0) return
+    if (shouldAskImportTarget()) {
+      setPendingImport(files)
+      return
+    }
+    await importFiles(files, folderIds.length > 0 ? folderIds : [])
   }
 
   const handleRename = async (node: TreeNode) => {
@@ -296,6 +308,7 @@ export function BrowsePage() {
                   key={node.id}
                   folder={node}
                   menu={menuFor(node, index)}
+                  onDelete={() => void handleDelete(node)}
                   onOpen={() => openFolder(node)}
                 />
               ) : (
@@ -304,6 +317,7 @@ export function BrowsePage() {
                   doc={node}
                   content={data.contents[node.id] ?? ''}
                   menu={menuFor(node, index)}
+                  onDelete={() => void handleDelete(node)}
                   onOpen={() => navigate(`/s/${section.id}/d/${node.id}`)}
                 />
               ),
@@ -312,6 +326,21 @@ export function BrowsePage() {
         )}
         </div>
       </div>
+
+      {pendingImport ? (
+        <ImportDialog
+          count={pendingImport.length}
+          canUseCurrent={folderIds.length > 0}
+          onCancel={() => setPendingImport(null)}
+          onConfirm={(mode, remember) => {
+            if (remember) setAskImportTarget(false)
+            const target = mode === 'current' ? folderIds : []
+            const files = pendingImport
+            setPendingImport(null)
+            void importFiles(files, target)
+          }}
+        />
+      ) : null}
     </div>
   )
 }
@@ -333,6 +362,7 @@ function Row({
   trailing,
   leading,
   menu,
+  onDelete,
 }: {
   icon: 'file' | 'folder'
   title: string
@@ -342,6 +372,7 @@ function Row({
   trailing?: React.ReactNode
   leading?: React.ReactNode
   menu?: MenuItem[]
+  onDelete?: () => void
 }) {
   return (
     <div
@@ -362,6 +393,21 @@ function Row({
 
       {trailing}
 
+      {onDelete && (
+        <button
+          type="button"
+          title="删除"
+          aria-label={`删除 ${title}`}
+          onClick={(e) => {
+            e.stopPropagation()
+            onDelete()
+          }}
+          className="shrink-0 rounded p-1 text-dim opacity-0 transition-opacity hover:bg-danger-soft hover:text-danger group-hover:opacity-100"
+        >
+          <Icon name="trash" className="h-3 w-3" />
+        </button>
+      )}
+
       {menu && (
         <div className="shrink-0 opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100">
           <Dropdown items={menu} triggerLabel={`${title} 的操作`} />
@@ -371,7 +417,17 @@ function Row({
   )
 }
 
-function FolderRow({ folder, menu, onOpen }: { folder: FolderNode; menu: MenuItem[]; onOpen: () => void }) {
+function FolderRow({
+  folder,
+  menu,
+  onDelete,
+  onOpen,
+}: {
+  folder: FolderNode
+  menu: MenuItem[]
+  onDelete: () => void
+  onOpen: () => void
+}) {
   const docs = countDocs(folder)
   return (
     <Row
@@ -383,6 +439,7 @@ function FolderRow({ folder, menu, onOpen }: { folder: FolderNode; menu: MenuIte
         <span className="w-[52px] text-right text-[10.5px] text-dim">{docs} 篇</span>
       }
       menu={menu}
+      onDelete={onDelete}
     />
   )
 }
@@ -391,11 +448,13 @@ function DocRow({
   doc,
   content,
   menu,
+  onDelete,
   onOpen,
 }: {
   doc: DocNode
   content: string
   menu: MenuItem[]
+  onDelete: () => void
   onOpen: () => void
 }) {
   return (
@@ -417,6 +476,7 @@ function DocRow({
         </>
       }
       menu={menu}
+      onDelete={onDelete}
     />
   )
 }

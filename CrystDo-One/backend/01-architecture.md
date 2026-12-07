@@ -75,25 +75,32 @@ POST /api/v1/auth/login
 
 ## 5. 同步模型
 
-### M0：快照（当前目标）
+### M0：快照（已实现）
 
 ```
-客户端启动 → GET /library（带 ETag = library_version）
-  ├─ 304 → 用本地缓存
-  └─ 200 → 覆盖本地
-编辑保存 → PUT /library（If-Match: 本地记住的版本）
-  ├─ 200 → 更新本地版本
-  └─ 409 → 提示"另一端已修改"，由用户选择覆盖或放弃
+客户端启动 → GET /library
+  └─ 200 → { library_version, sections, contents }，覆盖本地
+
+编辑保存 → PUT /library { base_version, sections, contents }
+  ├─ 200 → 返回新 library_version
+  ├─ 400 → 库结构不合法（重复 id、类型错、正文超限）
+  └─ 409 → version_conflict，details.library_version 是服务端当前版本
 ```
 
-`PUT /library` 必须是**事务内差分**，不能删表重插：
+版本号走 **body 字段**而不是 `ETag`/`If-Match`：单客户端、无中间缓存，
+body 更直白，`curl` 和测试都好写。`GET` 返回 `library_version`，`PUT` 带 `base_version`，
+两者相等才接受。
 
-1. 校验 `If-Match` 与 `users.library_version` 一致
-2. 快照拍平成 map，与库中现有行比对
-3. 新增 → INSERT；变化 → UPDATE；消失 → 置 `deleted_at`
-4. 正文按 `body_hash` 判断，变了才更新并 `version + 1`
-5. 标签整组替换（数量少，避免逐条 diff）
-6. `library_version + 1`，提交，返回新 ETag
+`PUT /library` 是**事务内差分**，不删表重插：
+
+1. `SELECT library_version … FOR UPDATE`，和 `base_version` 比对，不等就 409
+2. 校验 id 归属（不能覆盖别人的节点）
+3. 分区/节点 upsert，快照里没有的置 `deleted_at`（软删除）
+4. 正文按 `body_hash` 更新；标签整组重建
+5. `library_version + 1`，提交，返回新版本
+
+软删除的节点会从 `GET` 里消失，但行和正文都留着——重新 PUT 回来时会 `deleted_at = NULL`
+复活，正文不用重传。
 
 ### M2：增量
 
@@ -121,13 +128,8 @@ POST /api/v1/auth/login
 | POST | `/api/v1/llm/providers/{id}/test` | Bearer | 最小请求验证 key / 模型 |
 | POST | `/api/v1/llm/chat` | Bearer | OpenAI 兼容补全，客户端不接触 key |
 | POST | `/api/v1/diagrams/generate` | Bearer | 文档 → archify candidate JSON（prompt 在服务端） |
-
-### 待实现（M0 剩余）
-
-| 方法 | 路径 | 说明 |
-| --- | --- | --- |
-| GET | `/api/v1/library` | 整库快照，带 `ETag` |
-| PUT | `/api/v1/library` | 整库覆盖，必须带 `If-Match` |
+| GET | `/api/v1/library` | Bearer | 整库快照：`{library_version, sections, contents}` |
+| PUT | `/api/v1/library` | Bearer | 整库覆盖：`{base_version, sections, contents}`；版本不符 409 |
 
 ### 后续
 
@@ -193,6 +195,20 @@ HTML 落在桌面端的 `data/diagrams/`。后端只负责"想画什么"，不�
 并对 `Access-Control-Request-Private-Network: true` 回 `Access-Control-Allow-Private-Network: true`。
 鉴权用 Bearer 而非 Cookie，`*` 不引入 CSRF 风险。
 
+### 6.6 整库边界（`/library`）
+
+2026-12-06 定下的几条：
+
+| 决定 | 原因 |
+| --- | --- |
+| 线上形状 = 前端 `AppData`（嵌套树 + contents 字典），去掉 `profile` | 本地文件原样上传即可迁移，前端零转换 |
+| `profile` 不进来 | 它属于账号（`users` 表），走 `/auth/me`，避免两个写入口 |
+| 版本号在 body：`base_version` → 409 | 单客户端、无缓存，比 `ETag`/`If-Match` 直白 |
+| 消失的节点软删除 | 行和正文留着，重新 PUT 回来直接复活 |
+| 服务端拍平 + 只读组装 | 数据库是关系型，前端是树，翻译只发生在服务端内部 |
+| 严格拒绝未知字段 | 客户端字段写错能被立刻发现（`DisallowUnknownFields`） |
+| 上限：分区 100、节点 2000、深度 8、单篇 1MB、整包 32MB | 防一次 PUT 把内存撑爆 |
+
 ## 7. 代码结构
 
 ```
@@ -200,9 +216,11 @@ CrystDo-server/
   cmd/api/               入口：子命令（serve/createuser/passwd/version）、配置、优雅退出
   internal/config/       env → Config
   internal/auth/         密码、JWT、refresh、限流、登录用例
+  internal/library/      整库快照：类型、校验/拍平、用例
   internal/llm/          加解密、OpenAI 兼容客户端、provider 用例、架构图 prompt
+  internal/idgen/        带前缀的随机 ID
   internal/httpapi/      router、中间件、CORS、handler、错误响应
-  internal/store/        MySQL 连接池 + users / refresh_tokens / llm_providers 仓储
+  internal/store/        MySQL 连接池 + users / refresh_tokens / llm_providers / library 仓储
   migrations/            goose 迁移（0001 建表、0002 登录、0003 模型配置）
   docs/local-mysql.md    Docker 起 MySQL 的步骤
 ```

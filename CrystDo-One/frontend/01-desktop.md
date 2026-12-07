@@ -115,6 +115,7 @@ npm run doctor  → 环境自检（Node、electron.exe、能否启动、data 可
 | `ELECTRON_RUN_AS_NODE=1` 全局存在 | `electron.exe --version` 打印 Node 版本，`require('electron')` 拿不到 API | 启动脚本 spawn 前删掉该变量；**不要绕过脚本直接 `electron .`** |
 | `localhost` 解析到 `::1` | 窗口报"拒绝连接" | Vite 和 Electron URL 都钉死 `127.0.0.1` |
 | CSP 拦内联脚本 | 控制台报 `Executing inline script violates ...` | 主题脚本抽成 `public/theme-boot.js` |
+| 工程目录被标了低完整性 | 沙箱内进程写不进去：建目录被拒、`tsc` 写 `tsbuildinfo` 报 `Access is denied`、`Copy-Item` 报「访问被拒绝」。同一个进程写 `brand/` 和移动端 `public/` 却正常，`icacls` 里能看到 `Low Mandatory Level` | 在 `CrystDo-frontend-desktop` / `CrystDo-frontend-web` 里构建、拷资源时临时提权一次；用户本地（非沙箱）开发不受影响。根治要改这两个目录的 Windows 文件权限 |
 
 ## 7. 性能约定（改之前先看原因）
 
@@ -142,7 +143,9 @@ src/
   store/        StoreContext（增删改）、storage.ts（I/O）
   seed/         14 篇 Markdown
   lib/          md.ts（slug）、tree.ts、theme.ts …
+  assets/       brand-mark.png（标题栏里的晶体标）
 public/         theme-boot.js
+build/          icon.ico（窗口 / 任务栏图标）
 vendor/electron 官方 Electron（gitignore）
 ```
 
@@ -262,3 +265,30 @@ plugin_manager install_bundle @tt-a1i/archify-dsh@1.2.0
 2. **Private Network Access**：`file://` 访问 `127.0.0.1` 会先发 PNA 预检，
    后端必须回 `Access-Control-Allow-Private-Network: true`，否则浏览器直接拦掉，
    服务端日志里看不到任何请求
+
+## 13. 整库同步（`/library`）
+
+桌面端启动时**先读本地文件**，再连后端；写入永远是「本地先成功，同步在后面」。
+
+```
+启动 → 读 data/library.json（立即显示）
+     → GET /api/v1/library
+         ├─ 服务端空、本地有数据 → PUT 上传（首次迁移）
+         ├─ 服务端有数据        → 覆盖本地
+         └─ 网络/未登录        → 保持本地，状态 pending/off
+
+保存 → 写本地（350ms 防抖）
+     → 2 秒后 PUT /library（带 base_version）
+         ├─ 200 → synced
+         ├─ 409 → conflict（顶部黄条：拉取服务端 / 用本地覆盖）
+         └─ 失败 → pending（顶部灰条：重试同步）
+```
+
+状态机在 `src/store/sync.ts`：`off` / `syncing` / `synced` / `pending` / `conflict`。
+`StoreContext` 订阅状态，向组件暴露 `syncStatus`、`syncNow`、`pullFromServer`、`overwriteServer`；
+`src/components/SyncBar.tsx` 只在 `conflict` / `pending` 时出现。
+
+登录/退出后 `SettingsDialog` 派发 `crystdo:auth-changed`，`StoreContext` 收到后重新
+`initialize`——不重启应用就能从本地模式切到同步模式。
+
+`off`（未登录）时不发任何请求，行为和没接后端时完全一样。

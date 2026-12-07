@@ -8,20 +8,33 @@ import type { Theme } from '../lib/theme'
 import { downloadJson, normalize } from '../store/storage'
 import { cn } from '../lib/cn'
 import SettingsDialog from './SettingsDialog'
+import { getFxLevel, setFxLevel, subscribeFx } from '../lib/fx'
+import brandIcon from '../assets/brand-mark.png'
 
 /**
  * 自绘标题栏。
  * 左边是应用标识，中间是搜索，右边是窗口按钮（跟 Windows 11 一样贴边、46px 宽）。
  * 整条是拖拽区，交互元素用 no-drag 摘出来。
  */
-export function TitleBar({ onOpenSearch }: { onOpenSearch: () => void }) {
-  const { data, replaceAll, resetToSeed, dataPath } = useStore()
+export function TitleBar({
+  onOpenSearch,
+  sidebarOpen,
+  onToggleSidebar,
+}: {
+  onOpenSearch: () => void
+  sidebarOpen: boolean
+  onToggleSidebar: () => void
+}) {
+  const { data, replaceAll, resetToSeed, dataPath, syncStatus } = useStore()
   const dialog = useDialog()
   const [theme, setTheme] = useState<Theme>(() => getStoredTheme())
+  const [fxOn, setFxOn] = useState(() => getFxLevel() !== 'off')
   const [maximized, setMaximized] = useState(false)
   const [notice, setNotice] = useState('')
   const [settingsOpen, setSettingsOpen] = useState(false)
   const fileRef = useRef<HTMLInputElement>(null)
+
+  useEffect(() => subscribeFx((level) => setFxOn(level !== 'off')), [])
 
   useEffect(() => {
     const bridge = window.hl
@@ -98,15 +111,24 @@ export function TitleBar({ onOpenSearch }: { onOpenSearch: () => void }) {
 
   return (
     <>
-      <header className="drag flex h-9 shrink-0 items-center border-b border-line bg-panel pr-0 pl-3">
-      {/* 应用标识 */}
-      <div className="flex items-center gap-2">
-        <div
-          className="flex h-[17px] w-[17px] items-center justify-center rounded-[5px] text-[10px] font-bold text-white"
-          style={{ backgroundImage: 'linear-gradient(135deg, #4d6bfe, #8b5cff)' }}
+      <header className="drag flex h-9 shrink-0 items-center border-b border-line/80 bg-panel/70 pr-0 pl-3 backdrop-blur-xl">
+        <button
+          type="button"
+          onClick={onToggleSidebar}
+          title={sidebarOpen ? '收起侧栏' : '展开侧栏'}
+          aria-label={sidebarOpen ? '收起侧栏' : '展开侧栏'}
+          className="no-drag mr-1.5 flex h-6 w-6 items-center justify-center rounded-md text-dim transition-colors hover:bg-panel3 hover:text-fg"
         >
-          C
-        </div>
+          <Icon name="sidebar" className="h-3.5 w-3.5" />
+        </button>
+      {/* 应用标识：界面里用小尺度标识（晶体），和插画图标同一套色 */}
+      <div className="flex items-center gap-2">
+        <img
+          src={brandIcon}
+          alt=""
+          draggable={false}
+          className="h-5 w-5 rounded-[6px] ring-1 ring-white/10"
+        />
         <span className="text-[12px] font-semibold tracking-tight text-fg2" title={dataPath || undefined}>
           CrystDo
         </span>
@@ -126,9 +148,34 @@ export function TitleBar({ onOpenSearch }: { onOpenSearch: () => void }) {
       </div>
 
       {notice && <span className="no-drag mr-2 text-[11px] text-warn">{notice}</span>}
+      {syncStatus === 'syncing' ? (
+        <span className="no-drag mr-2 text-[10.5px] text-dim">同步中…</span>
+      ) : null}
+      {syncStatus === 'synced' ? (
+        <span className="no-drag mr-2 text-[10.5px] text-ok">已同步</span>
+      ) : null}
 
       {/* 右侧操作 + 窗口按钮 */}
       <div className="no-drag ml-auto flex items-center">
+        <button
+          type="button"
+          onClick={() => setFxLevel(getFxLevel() === 'off' ? 'full' : 'off')}
+          title={fxOn ? '关闭酷炫模式' : '开启酷炫模式'}
+          aria-label="酷炫模式"
+          style={
+            fxOn
+              ? {
+                  backgroundImage: 'linear-gradient(135deg, #8b5cf6 0%, #4d6bfe 45%, #22d3ee 100%)',
+                  boxShadow: '0 0 14px rgba(139, 92, 246, 0.55)',
+                }
+              : undefined
+          }
+          className={`mr-1.5 inline-flex h-7 w-7 items-center justify-center rounded-full transition-all ${
+            fxOn ? 'text-white' : 'border border-line text-dim hover:border-line2 hover:text-fg2'
+          }`}
+        >
+          <Icon name="sparkle" className="h-4 w-4" />
+        </button>
         <button
           type="button"
           onClick={toggleTheme}

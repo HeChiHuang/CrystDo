@@ -5,6 +5,7 @@ import { useDialog } from './DialogProvider'
 import { Dropdown, Icon } from './ui'
 import { MarkdownView } from './MarkdownView'
 import DiagramPanel from './DiagramPanel'
+import { InterviewSetup } from './InterviewSetup'
 import { Outline } from './Outline'
 import { PROGRESS_META } from '../types'
 import type { DocNode, FolderNode, Progress } from '../types'
@@ -89,6 +90,7 @@ function DocView({
   const [draft, setDraft] = useState(content)
   const [activeId, setActiveId] = useState('')
   const [diagramOpen, setDiagramOpen] = useState(false)
+  const [interviewOpen, setInterviewOpen] = useState(false)
   const scrollRef = useRef<HTMLDivElement>(null)
 
   const rendered = useMemo(() => stripLeadingTitle(content, doc.title), [content, doc.title])
@@ -277,11 +279,29 @@ function DocView({
                 </button>
                 <button
                   type="button"
+                  onClick={() => setInterviewOpen(true)}
+                  title="模拟面试"
+                  className="inline-flex h-6 items-center gap-1 rounded-md border border-line px-1.5 text-[11.5px] text-fg2 transition-colors hover:border-line2 hover:text-fg"
+                >
+                  <Icon name="book" className="h-3 w-3" />
+                  模拟面试
+                </button>
+                <button
+                  type="button"
                   onClick={startEdit}
                   className="inline-flex h-6 items-center gap-1 rounded-md border border-line px-1.5 text-[11.5px] text-fg2 transition-colors hover:border-line2 hover:text-fg"
                 >
                   <Icon name="edit" className="h-3 w-3" />
                   编辑
+                </button>
+                <button
+                  type="button"
+                  onClick={() => void handleDelete()}
+                  title="删除文档"
+                  aria-label="删除文档"
+                  className="inline-flex h-6 w-6 items-center justify-center rounded-md border border-line text-fg2 transition-colors hover:border-danger/60 hover:text-danger"
+                >
+                  <Icon name="trash" className="h-3 w-3" />
                 </button>
                 <Dropdown
                   triggerLabel="文档操作"
@@ -390,6 +410,10 @@ function DocView({
           docContent={content}
           onClose={() => setDiagramOpen(false)}
         />
+      ) : null}
+
+      {interviewOpen ? (
+        <InterviewSetup presetDocIds={[doc.id]} onClose={() => setInterviewOpen(false)} />
       ) : null}
     </>
   )
