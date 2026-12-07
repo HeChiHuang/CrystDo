@@ -1,6 +1,10 @@
-# CrystDo
+<p align="center">
+  <img src="brand/crystdo-mark-small.svg" width="72" height="72" alt="CrystDo" />
+</p>
 
-> 把散落在各处的 Markdown 笔记收进一个地方，读的时候顺手生成一张架构图，帮你看懂它的结构。
+<h1 align="center">CrystDo</h1>
+
+<p align="center"><em>把散落在各处的 Markdown 笔记收进一个地方，读的时候顺手生成一张架构图，帮你看懂它的结构。</em></p>
 
 ## 为什么要做这个
 
