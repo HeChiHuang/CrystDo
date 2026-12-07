@@ -2,6 +2,107 @@
 
 > 把散落在各处的 Markdown 笔记收进一个地方，读的时候顺手生成一张架构图，帮你看懂它的结构。
 
+## 快速开始
+
+### 需要
+
+| 依赖 | 版本 | 用途 |
+| --- | --- | --- |
+| [Docker Desktop](https://www.docker.com/products/docker-desktop/) | 任意较新版本 | 跑 MySQL 8.0 |
+| [Go](https://go.dev/dl/) | 以 `go.mod` 的 toolchain 为准（当前 1.27） | 后端 |
+| [Node.js](https://nodejs.org/) | 20+ | 桌面端 |
+
+### 三步
+
+```bash
+git clone --recursive https://github.com/HeChiHuang/CrystDo.git
+cd CrystDo
+
+# Windows（PowerShell）
+powershell -ExecutionPolicy Bypass -File .\scripts\quickstart.ps1
+
+# macOS / Linux
+chmod +x scripts/quickstart.sh && ./scripts/quickstart.sh
+```
+
+> 必须带 `--recursive`：桌面端依赖 submodule `third_party/CanvasEditor`，漏了前端起不来。
+
+脚本会依次做：
+
+| 步骤 | 内容 |
+| --- | --- |
+| 1 | 检查 docker / go / node |
+| 2 | 没有 `.env` 就从 `.env.example` 生成，并自动生成 JWT 密钥、主密钥 |
+| 3 | `docker compose up -d mysql`，轮询到 healthy（127.0.0.1:3307） |
+| 4 | 没有 goose 就 `go install`，然后执行迁移 |
+| 5 | 没有账号时提示创建第一个账号 |
+| 6 | 启动后端（127.0.0.1:8787），轮询 `/healthz` |
+| 7 | `npm install` 并启动桌面端 |
+
+常用参数：
+
+| 参数 | 作用 |
+| --- | --- |
+| `-CheckOnly` / `--check-only` | 只检查环境 |
+| `-SkipMigrate` | 跳过迁移 |
+| `-SkipUser` | 跳过建号 |
+| `-SkipFrontend` | 只起后端 |
+| `-NewUser` | 强制再建一个账号 |
+
+非交互建号：
+
+```powershell
+$env:CRYSTDO_HANDLE = 'me'
+$env:CRYSTDO_PASSWORD = 'your-password'
+powershell -File .\scripts\quickstart.ps1
+```
+
+### 停止与重启
+
+```bash
+docker compose stop     # 停 MySQL（数据保留）
+docker compose up -d    # 再起
+# 后端和桌面端在各自的终端里 Ctrl+C
+```
+
+## 常见问题
+
+**前端黑屏 / 打不开文档页**
+
+多半是重新构建后旧的分块文件被删了。重启桌面端即可；应用里已加自动刷新兜底。
+
+**前端起不来，提示找不到 `sketching-*`**
+
+submodule 没拉：
+
+```bash
+git submodule update --init --recursive
+```
+
+**Docker 报 3307 被占用**
+
+本机已有 MySQL 占用了 3307。改 `compose.yaml` 里的端口映射，或先停掉本机 MySQL。
+
+**`goose` 找不到**
+
+脚本会自动 `go install github.com/pressly/goose/v3/cmd/goose@v3.24.0`；也可以自己装好后重跑。
+
+**重跑脚本后模型 Key 解不开了**
+
+不要重新生成 `CRYSTDO_MASTER_KEY`。主密钥变了，已保存的 API Key 无法解密。脚本检测到库里已有账号、而 `.env` 缺密钥时会直接报错退出，这时请填回原来的密钥。
+
+**端口一览**
+
+| 端口 | 服务 |
+| --- | --- |
+| 8787 | 后端 API |
+| 3307 | MySQL |
+| 5173 | 前端开发服务器（仅 `vite dev` 时） |
+| 3000 | Grafana（可选监控） |
+| 9090 | Prometheus（可选监控） |
+
+> 默认只监听 `127.0.0.1`，**不要直接把 8787 暴露到公网**；对外访问请加反向代理和 HTTPS。
+
 ## 为什么要做这个
 
 学习笔记最容易死在三件事上：写的时候散在文件夹、微信收藏和网页剪藏里，各是一份；读的时候只剩线性的一屏字，看不出层次和依赖；过一阵回头找，既找不到，也想不起当时为什么这么想。
@@ -28,6 +129,7 @@ CrystDo 的出发点很朴素：**笔记本来是一张有结构的图，不该�
 | --- | --- |
 | [`CrystDo-frontend-desktop/`](CrystDo-frontend-desktop/) | Electron 客户端，写作与阅读的主场 |
 | [`CrystDo-frontend-web/`](CrystDo-frontend-web/) | 浏览器里的阅读入口 |
+| [`CrystDo-frontend-mobile/`](CrystDo-frontend-mobile/) | 手机端 PWA，装在自己 iPhone 上，断网能读能写 |
 | [`CrystDo-server/`](CrystDo-server/) | Go 写的自托管后端：账号、笔记同步、模型代理 |
 | [`CrystDo-One/`](CrystDo-One/) | 设计文档：架构、数据模型、鉴权与两端的取舍记录 |
 

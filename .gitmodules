@@ -1,0 +1,3 @@
+[submodule "third_party/CanvasEditor"]
+	path = third_party/CanvasEditor
+	url = https://github.com/WindrunnerMax/CanvasEditor.git
