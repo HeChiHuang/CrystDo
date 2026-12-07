@@ -26,6 +26,9 @@
 | `codetop` | 只读题源（外部站点），只取题号 / 题名 / 难度 / 频度 / 最近考察，不存题干 | question_bank / 题库 | 已定 |
 | `question_mastery` | 用户对某道题的掌握度表，一题一行，主键 `(user_id, question_id)` | codetop_questions / mastery_marks | 已定 |
 | `mastery` | 掌握度四档：`todo` 未开始 / `learning` 在学 / `review` 待复习 / `mastered` 已掌握 | status / progress | 已定 |
+| `review_crystal` | 复盘结晶：一次面试产出的可编辑诊断（总分 / 四维 / 该补 / 复习点 / 成熟度） | crystal / summary | 待确认 |
+| `report_data` | 面试报告的结构化字段，编辑器读写的就是它 | report_json | 待确认 |
+| `stage` | 结晶成熟度：`原料` → `半成品` → `晶体` | maturity | 待确认 |
 
 ## 命名风格
 

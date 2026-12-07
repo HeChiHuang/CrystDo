@@ -242,3 +242,24 @@ C:\CrystDo\.tools\gopath\bin\goose.exe -dir C:\CrystDo\CrystDo-server\migrations
 | 多用户 | 表里已有 `user_id`，加注册/权限即可 | 要分享时 |
 | 附件 | `attachments(doc_id, storage_key, ...)` + OSS | 要传图片/docx 时 |
 | 历史版本 | `doc_revisions(doc_id, version, body)` | 想回溯编辑时 |
+
+## 7. 迁移清单（截至 2026-12-07）
+
+| 版本 | 文件 | 内容 |
+| --- | --- | --- |
+| 0004 | `0004_interview.sql` | `interview_styles`、`resume_notes`、`interview_sessions`、`interview_messages` |
+| 0005 | `0005_plan.sql` | `plan_items`（日期、标题、可选文档、时长、完成态） |
+| 0006 | `0006_resume.sql` | `resumes`（CanvasEditor 的 `deltaSetLike` JSON，当前保留未接） |
+| 0007 | `0007_interview_help.sql` | `interview_messages.kind` 增加 `help` |
+| 0008 | `0008_interview_sources.sql` | 会话记录 `doc_ids` / `resume_note_ids`（来源落库） |
+| 0009 | `0009_report_data.sql` | 会话记录 `report_data`（总分、四维、该补、成熟度） |
+
+### 复盘结晶相关的三列
+
+| 列 | 类型 | 说明 |
+| --- | --- | --- |
+| `doc_ids` | JSON | 建会话时选的文档，报告里显示来源 |
+| `resume_note_ids` | JSON | 建会话时选的简历笔记 |
+| `report_data` | JSON | `{ total_score, scores, did_well, to_fix, review_points, body, stage }` |
+
+`report` 仍保留全文，作为兜底与兼容；`report_data` 是可直接编辑的结构化视图。

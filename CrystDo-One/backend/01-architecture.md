@@ -271,3 +271,18 @@ CrystDo-server/
 2. **快照模型会把整棵树传来传去**：几万篇以内没问题，再大就靠懒加载 + 增量。
 3. **软删除需要清理任务**：否则废数据一直涨（M2 加定时清理）。
 4. **`PUT /library` 是"最后写入者赢"**：真并发编辑会丢改动，靠 409 让用户知情，M2 再细化。
+
+## 监控（2026-12-07）
+
+`/metrics` 暴露三类指标：
+
+| 类型 | 例子 | 用途 |
+| --- | --- | --- |
+| Counter | `crystdo_http_requests_total{route,method,status}` | QPS、错误率 |
+| Histogram | `crystdo_http_request_duration_seconds` | P50/P95/P99 |
+| Gauge | `crystdo_db_open_connections`、`in_use`、`wait_count` | 连接池压力 |
+
+- 中间件按 `req.Pattern` 打标签（模板路由，不含 id），避免基数爆炸
+- 自己实现文本格式，没引 `client_golang`（`go get` 在本机写 `go.mod` 失败）
+- Prometheus + Grafana 在 `CrystDo-server/deploy/monitoring`，`docker compose up -d` 即可，看板已 provision
+- LLM / SSE 指标还没埋，下一步再做
