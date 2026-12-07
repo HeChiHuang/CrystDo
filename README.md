@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="brand/crystdo-mark-small.svg" width="72" height="72" alt="CrystDo" />
+  <img src="brand/crystdo-1024.png" width="128" height="128" alt="CrystDo" />
 </p>
 
 <h1 align="center">CrystDo</h1>
@@ -138,3 +138,7 @@ git submodule update --init --recursive
 | [`CrystDo-One/`](CrystDo-One/) | 设计文档：架构、数据模型、鉴权与两端的取舍记录 |
 
 各子项目的具体说明见各自的 `README.md`。
+
+<p align="center">
+  <img src="brand/crystdo-mark-small.svg" width="40" height="40" alt="CrystDo" />
+</p>
