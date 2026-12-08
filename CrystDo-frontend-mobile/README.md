@@ -3,6 +3,9 @@
 CrystDo 的手机端：一个**装在自己 iPhone 上的 PWA**（不上架 App Store）。
 数据存在手机本地，装好之后断网也能打开、能读能写。
 
+> 只想把它装到手机上用？看 **[install-on-phone.md](install-on-phone.md)** —— 那篇是照着做就行的步骤，
+> 不含开发内容。下面这篇是给改代码的人看的。
+
 ## 为什么是 PWA 而不是原生 App
 
 构建 iOS 原生包必须有 macOS + Xcode，本机是 Windows；另外免费签名 7 天过期、
