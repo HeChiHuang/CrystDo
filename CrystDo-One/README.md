@@ -250,6 +250,13 @@
 | POST | `/api/v1/recall/sessions/{id}/answer` | SSE 纠错 + 口述版 + 追问 |
 | POST | `/api/v1/recall/sessions/{id}/mastery` | 定档、排复习、下一题 |
 
+### 首次启动引导（2026-12-08 晚）
+
+- 空库第一次进工作台，弹一次选择：**导入 CrystDo 文档**（产品/技术，18 篇）或**从空白开始**
+- 文档通过 `go:embed` 打包进后端（`internal/library/bootstrap_docs.json`）
+- 接口 `POST /api/v1/library/bootstrap`：只在库为空时执行，重复调用 409；文档 id 按用户加前缀，避免撞主键
+- 没配模型时，工作台顶部常驻提示，点「去配置」直接打开设置
+
 ### 还没做
 
 - 复习模式（`mode=review`）只做了选题优先，缺少「今日到期」入口

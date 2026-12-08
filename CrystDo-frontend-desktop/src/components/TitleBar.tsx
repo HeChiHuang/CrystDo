@@ -32,6 +32,12 @@ export function TitleBar({
   const [maximized, setMaximized] = useState(false)
   const [notice, setNotice] = useState('')
   const [settingsOpen, setSettingsOpen] = useState(false)
+
+  useEffect(() => {
+    const open = () => setSettingsOpen(true)
+    window.addEventListener('crystdo:open-settings', open)
+    return () => window.removeEventListener('crystdo:open-settings', open)
+  }, [])
   const fileRef = useRef<HTMLInputElement>(null)
 
   useEffect(() => subscribeFx((level) => setFxOn(level !== 'off')), [])

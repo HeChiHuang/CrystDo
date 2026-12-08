@@ -50,3 +50,33 @@ func (d Deps) writeLibraryError(w http.ResponseWriter, r *http.Request, err erro
 		writeError(w, http.StatusInternalServerError, "internal", "服务器内部错误", nil)
 	}
 }
+
+func (d Deps) handleLibraryBootstrap(w http.ResponseWriter, r *http.Request) {
+	var req struct {
+		Preset string `json:"preset"`
+	}
+	if !decodeJSON(w, r, &req) {
+		return
+	}
+	user := userFrom(r.Context())
+	snapshot, err := d.Library.Get(r.Context(), user.ID)
+	if err != nil {
+		d.writeLibraryError(w, r, err)
+		return
+	}
+	if len(snapshot.Sections) > 0 {
+		writeError(w, http.StatusConflict, "conflict", "库不是空的，不能重复导入", nil)
+		return
+	}
+	replacement, err := library.PresetRequest(snapshot.LibraryVersion, library.BootstrapPrefix(user.ID))
+	if err != nil {
+		d.writeLibraryError(w, r, err)
+		return
+	}
+	version, err := d.Library.Replace(r.Context(), user.ID, replacement)
+	if err != nil {
+		d.writeLibraryError(w, r, err)
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"library_version": version})
+}

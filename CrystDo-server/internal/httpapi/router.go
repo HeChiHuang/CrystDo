@@ -68,6 +68,7 @@ func NewRouter(d Deps) http.Handler {
 	if d.Library != nil {
 		mux.HandleFunc("GET /api/v1/library", d.requireAuth(d.handleLibraryGet))
 		mux.HandleFunc("PUT /api/v1/library", d.requireAuth(d.handleLibraryPut))
+		mux.HandleFunc("POST /api/v1/library/bootstrap", d.requireAuth(d.handleLibraryBootstrap))
 	}
 
 	if d.Interview != nil {

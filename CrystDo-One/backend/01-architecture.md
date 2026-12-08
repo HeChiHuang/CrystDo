@@ -130,6 +130,7 @@ body 更直白，`curl` 和测试都好写。`GET` 返回 `library_version`，`P
 | POST | `/api/v1/diagrams/generate` | Bearer | 文档 → archify candidate JSON（prompt 在服务端） |
 | GET | `/api/v1/library` | Bearer | 整库快照：`{library_version, sections, contents}` |
 | PUT | `/api/v1/library` | Bearer | 整库覆盖：`{base_version, sections, contents}`；版本不符 409 |
+| POST | `/api/v1/library/bootstrap` | Bearer | 空库首次导入内置文档；库非空返回 409 |
 | GET / POST | `/api/v1/interview/sessions` | Bearer | 面试记录列表 / 新建 |
 | GET | `/api/v1/interview/sessions/{id}` | Bearer | 会话 + 消息 + 报告 |
 | POST | `/api/v1/interview/sessions/{id}/start` | Bearer | SSE：第一题 |

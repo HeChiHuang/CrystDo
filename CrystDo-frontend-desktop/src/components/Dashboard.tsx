@@ -42,7 +42,25 @@ export function Dashboard() {
   const navigate = useNavigate()
   const [plan, setPlan] = useState<PlanItem[]>([])
   const [interviewOpen, setInterviewOpen] = useState(false)
+  const [bootstrapOpen, setBootstrapOpen] = useState(false)
+  const [hasProvider, setHasProvider] = useState(true)
 
+  useEffect(() => {
+    if (data.sections.length === 0 && localStorage.getItem('crystdo.bootstrap.asked') !== '1') {
+      setBootstrapOpen(true)
+    }
+  }, [data.sections.length])
+
+  useEffect(() => {
+    void (async () => {
+      try {
+        const res = await api.listProviders()
+        setHasProvider(res.providers.length > 0)
+      } catch {
+        setHasProvider(true)
+      }
+    })()
+  }, [])
   const today = localDateKey()
 
   const docs = useMemo(() => {
@@ -91,6 +109,22 @@ export function Dashboard() {
           {plan.length > 0 ? `，完成 ${done} 项` : '，还没安排'}
           {recentTitle ? ` · 最近在读《${recentTitle}》` : ''}
         </p>
+
+        {!hasProvider ? (
+          <div className="mt-4 flex items-center gap-3 rounded-lg border border-warn/40 bg-warn/10 px-3 py-2">
+            <Icon name="sparkle" className="h-3.5 w-3.5 shrink-0 text-warn" />
+            <p className="min-w-0 flex-1 text-[11px] text-fg2">
+              还没有配置模型。架构图、模拟面试、复习都要用你自己的模型 Key。
+            </p>
+            <button
+              type="button"
+              onClick={() => window.dispatchEvent(new Event('crystdo:open-settings'))}
+              className="h-6 shrink-0 rounded border border-warn/40 px-2 text-[10.5px] text-warn hover:bg-warn/15"
+            >
+              去配置
+            </button>
+          </div>
+        ) : null}
 
         <div className="mt-5 grid grid-cols-3 gap-3">
           <button
@@ -230,6 +264,47 @@ export function Dashboard() {
       </div>
 
       {interviewOpen ? <InterviewSetup onClose={() => setInterviewOpen(false)} /> : null}
+
+      {bootstrapOpen ? (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-6">
+          <div className="w-full max-w-[440px] rounded-xl border border-line bg-panel p-4">
+            <p className="text-[13px] font-semibold text-fg">先放点东西进来？</p>
+            <p className="mt-1.5 text-[11px] leading-relaxed text-dim">
+              可以导入 CrystDo 的产品与技术文档，看看阅读、搜索、架构图长什么样；也可以从空库开始，自己建分区。
+            </p>
+            <div className="mt-4 flex justify-end gap-1.5">
+              <button
+                type="button"
+                onClick={() => {
+                  localStorage.setItem('crystdo.bootstrap.asked', '1')
+                  setBootstrapOpen(false)
+                }}
+                className="h-8 rounded-md border border-line px-3 text-[11px] text-fg2 hover:border-line2 hover:text-fg"
+              >
+                从空白开始
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  void (async () => {
+                    try {
+                      await api.bootstrapLibrary('author')
+                      localStorage.setItem('crystdo.bootstrap.asked', '1')
+                      window.location.reload()
+                    } catch (err) {
+                      localStorage.setItem('crystdo.bootstrap.asked', '1')
+                      setBootstrapOpen(false)
+                    }
+                  })()
+                }}
+                className="h-8 rounded-md bg-accent px-3 text-[11px] font-medium text-white hover:brightness-110"
+              >
+                导入文档
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : null}
     </div>
   )
 }

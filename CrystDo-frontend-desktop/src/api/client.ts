@@ -329,6 +329,9 @@ export const api = {
     return request(`/api/v1/recall/questions${query}`)
   },
 
+  bootstrapLibrary(preset: 'author' = 'author'): Promise<{ library_version: number }> {
+    return request('/api/v1/library/bootstrap', { method: 'POST', body: { preset } })
+  },
   getRecallConfig(): Promise<RecallConfig> {
     return request('/api/v1/recall/config')
   },
