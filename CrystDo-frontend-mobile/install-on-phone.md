@@ -3,8 +3,9 @@
 照着做，十分钟内能在 iPhone 主屏上得到一个 CrystDo 图标，断网也能打开。
 不用 App Store，不用开发者账号，不用数据线。
 
-> **当前状态**：还没有固定网址。装之前需要先起一个临时地址（见第一步），
-> 装好之后那个地址失效也没关系，应用会从手机缓存启动。
+> **首选 GitHub Pages**：地址固定是 `https://hechihuang.github.io/CrystDo/`，
+> 永久、免费、电脑不用开机。需要先在仓库里开一次 Pages（见第一步 A，一次性）。
+> 装好之后即使断网也能用，应用会从手机缓存启动。
 
 ---
 
@@ -13,9 +14,30 @@
 iPhone 只允许从 **HTTPS** 地址安装（局域网 `http://192.168.x.x` 装出来的东西
 断网就白屏，因为它注册不了离线缓存）。
 
-三种方式，任选一种，把网页在电脑上跑起来：
+四种方式。**首选 A**，其余是备选。
 
-### A. 临时隧道（最快，但地址会变）
+### A. GitHub Pages（推荐：固定地址，电脑不用开机）
+
+地址是固定的：
+
+```
+https://hechihuang.github.io/CrystDo/
+```
+
+**一次性设置**（只做一次）：
+
+1. 打开仓库设置页：<https://github.com/HeChiHuang/CrystDo/settings/pages>
+2. **Source** 选 `Deploy from a branch`
+3. **Branch** 选 `gh-pages`，目录保持 `/ (root)`
+4. 点 **Save**，等 1~2 分钟
+
+之后每次改完代码，在仓库根目录跑：
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\scripts\deploy-pages.ps1
+```
+
+### B. 临时隧道（最快，但地址会变）
 
 ```powershell
 cd CrystDo-frontend-mobile
@@ -29,7 +51,7 @@ C:\CrystDo\.tools\cloudflared.exe tunnel --url http://127.0.0.1:4173
 输出里会有一行 `https://xxxx-xxxx.trycloudflare.com`，这就是地址。
 **电脑和终端必须一直开着**，等手机装完再关。
 
-### B. Tailscale（固定地址，随时可用）
+### C. Tailscale（固定地址，只给自家设备）
 
 电脑和手机都装 Tailscale，登录同一个账号，然后：
 
@@ -39,7 +61,7 @@ tailscale serve --bg http://localhost:4173
 
 地址形如 `https://你的电脑名.xxxx.ts.net`，**不会变**，以后更新也用它。
 
-### C. Vercel / Netlify（固定地址，不需要电脑开机）
+### D. Vercel / Netlify（固定地址，不需要电脑开机）
 
 把 `npm run build` 产出的 `dist/` 整个目录拖到 Vercel 或 Netlify 上，
 会得到一个固定的 `https://xxx.vercel.app` 地址。
@@ -131,13 +153,36 @@ CrystDo → 左上角 **☰** → 底部 **「导入」** → 选刚存的 JSON 
 
 ## 更新版本
 
-改完代码后：
+### 用 GitHub Pages（推荐）
+
+改完代码后，在仓库根目录跑一条命令：
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\scripts\deploy-pages.ps1
+```
+
+脚本会做四件事：以 `/CrystDo/` 子路径构建 → 检查资源路径没写错 →
+生成一个只含 `dist/` 的提交 → 强推 `gh-pages` 分支。
+
+等 1 分钟左右，手机上重新打开图标就是新版，**不用删除重装**。
+
+> 执行策略报「未对文件进行数字签名」是 Windows 的默认限制，
+> 用上面的 `-ExecutionPolicy Bypass` 就行，不需要改系统设置。
+
+### 用 Tailscale / Vercel
 
 ```powershell
 npm run build
 ```
 
-- 用 **Tailscale / Vercel**（固定地址）：手机上重新打开一次图标就会拿到新版，
-  **不用删除重装**
-- 用 **临时隧道**（地址会变）：等于换了一个网站，只能重新安装，
-  而且新装的 App 里没有旧数据 —— 所以长期用请选固定地址
+然后把新产物同步过去（Tailscale 直接指向 `dist/`；Vercel 是重新拖一次）。
+手机上重新打开就是新版。
+
+### 用临时隧道
+
+```powershell
+npm run build
+```
+
+地址会变，等于换了一个网站，只能重新安装，而且新装的 App 里没有旧数据
+—— 所以长期用请选前面两种。

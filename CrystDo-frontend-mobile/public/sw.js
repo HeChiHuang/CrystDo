@@ -7,17 +7,23 @@
  *   - 同源静态资源（带 hash 的 js/css/图标）→ 缓存优先，命中就直接用
  *   - 其他（跨域）→ 不拦
  *
+ * 这个文件可能被放在根路径（隧道 / Tailscale），也可能在子路径
+ * （GitHub Pages 的 /CrystDo/），所以缓存键一律从自己的 URL 推出来，不写死。
+ *
  * 改了构建产物之后要把 CACHE 版本号 +1，否则会一直用旧的 index.html。
  */
 const CACHE = 'crystdo-shell-v1'
 
+const BASE = new URL('./', self.location.href)
+const INDEX = new URL('index.html', BASE).href
+
 const SHELL = [
-  '/',
-  '/index.html',
-  '/manifest.webmanifest',
-  '/icons/icon-192.png',
-  '/icons/icon-512.png',
-  '/icons/apple-touch-icon.png',
+  BASE.href,
+  INDEX,
+  new URL('manifest.webmanifest', BASE).href,
+  new URL('icons/icon-192.png', BASE).href,
+  new URL('icons/icon-512.png', BASE).href,
+  new URL('icons/apple-touch-icon.png', BASE).href,
 ]
 
 self.addEventListener('install', (event) => {
@@ -52,10 +58,10 @@ self.addEventListener('fetch', (event) => {
       fetch(request)
         .then((response) => {
           const copy = response.clone()
-          void caches.open(CACHE).then((cache) => cache.put('/index.html', copy))
+          void caches.open(CACHE).then((cache) => cache.put(INDEX, copy))
           return response
         })
-        .catch(() => caches.match('/index.html').then((hit) => hit ?? caches.match('/'))),
+        .catch(() => caches.match(INDEX).then((hit) => hit ?? caches.match(BASE.href))),
     )
     return
   }

@@ -11,9 +11,10 @@ applyTheme(urlTheme === 'light' || urlTheme === 'dark' ? urlTheme : getStoredThe
 
 // 只在生产构建里注册 Service Worker：
 // 开发时注册会把旧页面缓存住，改代码看不到效果。
+// 路径跟着 BASE_URL 走，根路径和 /CrystDo/ 子路径都能用。
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('/sw.js').catch((err) => {
+    navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`).catch((err) => {
       console.warn('[crystdo] Service Worker 注册失败，离线缓存不可用', err)
     })
   })
