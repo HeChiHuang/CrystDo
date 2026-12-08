@@ -1,16 +1,10 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { api } from '../api/client'
 import type { InterviewStyle, ResumeNote } from '../api/client'
 import { useStore } from '../store/StoreContext'
 import type { TreeNode } from '../types'
 import { Icon } from './ui'
-
-interface DocItem {
-  id: string
-  title: string
-  path: string
-}
 
 const DIFFICULTIES = [
   { value: 'standard', label: '标准' },
@@ -19,6 +13,50 @@ const DIFFICULTIES = [
   { value: 'hard', label: '拷打' },
 ]
 
+function countDocs(nodes: TreeNode[]): number {
+  return nodes.reduce((sum, node) => sum + (node.type === 'folder' ? countDocs(node.children) : 1), 0)
+}
+
+function DocTree({
+  nodes,
+  depth,
+  docIds,
+  onToggle,
+}: {
+  nodes: TreeNode[]
+  depth: number
+  docIds: string[]
+  onToggle: (id: string) => void
+}) {
+  return (
+    <>
+      {nodes.map((node) =>
+        node.type === 'folder' ? (
+          <details key={node.id} open>
+            <summary
+              className="flex cursor-pointer list-none items-center gap-1 py-1 pr-2.5 text-[11px] text-fg2 hover:bg-panel2"
+              style={{ paddingLeft: 8 + depth * 12 }}
+            >
+              <Icon name="chevronDown" className="h-2.5 w-2.5 shrink-0 text-dim" />
+              <span className="truncate">{node.title}</span>
+              <span className="ml-auto text-[9.5px] text-dim">{countDocs(node.children)}</span>
+            </summary>
+            <DocTree nodes={node.children} depth={depth + 1} docIds={docIds} onToggle={onToggle} />
+          </details>
+        ) : (
+          <label
+            key={node.id}
+            className="flex cursor-pointer items-center gap-2 border-b border-line/40 py-1 pr-2.5 last:border-b-0 hover:bg-panel2"
+            style={{ paddingLeft: 8 + depth * 12 }}
+          >
+            <input type="checkbox" checked={docIds.includes(node.id)} onChange={() => onToggle(node.id)} />
+            <span className="min-w-0 flex-1 truncate text-[11px] text-fg">{node.title}</span>
+          </label>
+        ),
+      )}
+    </>
+  )
+}
 export function InterviewSetup({
   presetDocIds = [],
   onClose,
@@ -70,17 +108,6 @@ export function InterviewSetup({
     })()
   }, [])
 
-  const docs = useMemo(() => {
-    const out: DocItem[] = []
-    const walk = (nodes: TreeNode[], path: string[]) => {
-      for (const node of nodes) {
-        if (node.type === 'folder') walk(node.children, [...path, node.title])
-        else out.push({ id: node.id, title: node.title, path: path.join(' / ') })
-      }
-    }
-    for (const section of data.sections) walk(section.children, [section.title])
-    return out
-  }, [data.sections])
 
   const toggle = (list: string[], id: string) =>
     list.includes(id) ? list.filter((x) => x !== id) : [...list, id]
@@ -141,20 +168,21 @@ export function InterviewSetup({
               <span className="text-[11.5px] font-medium text-fg">面试材料</span>
               <span className="ml-2 text-[10.5px] text-dim">已选 {docIds.length} 篇文档</span>
             </div>
-            <div className="max-h-[180px] overflow-y-auto rounded-lg border border-line">
-              {docs.map((doc) => (
-                <label
-                  key={doc.id}
-                  className="flex cursor-pointer items-center gap-2 border-b border-line/60 px-2.5 py-1.5 last:border-b-0 hover:bg-panel2"
-                >
-                  <input
-                    type="checkbox"
-                    checked={docIds.includes(doc.id)}
-                    onChange={() => setDocIds((prev) => toggle(prev, doc.id))}
+            <div className="max-h-[260px] overflow-y-auto rounded-lg border border-line">
+              {data.sections.map((section) => (
+                <details key={section.id} open className="border-b border-line/60 last:border-b-0">
+                  <summary className="flex cursor-pointer list-none items-center gap-1.5 bg-panel2/60 px-2.5 py-1.5 text-[11px] font-medium text-fg">
+                    <Icon name="chevronDown" className="h-2.5 w-2.5 shrink-0 text-dim" />
+                    {section.title}
+                    <span className="ml-auto text-[9.5px] text-dim">{countDocs(section.children)}</span>
+                  </summary>
+                  <DocTree
+                    nodes={section.children}
+                    depth={1}
+                    docIds={docIds}
+                    onToggle={(id) => setDocIds((prev) => toggle(prev, id))}
                   />
-                  <span className="min-w-0 flex-1 truncate text-[11.5px] text-fg">{doc.title}</span>
-                  <span className="truncate text-[10px] text-dim">{doc.path}</span>
-                </label>
+                </details>
               ))}
             </div>
           </section>

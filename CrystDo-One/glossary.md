@@ -29,6 +29,11 @@
 | `review_crystal` | 复盘结晶：一次面试产出的可编辑诊断（总分 / 四维 / 该补 / 复习点 / 成熟度） | crystal / summary | 待确认 |
 | `report_data` | 面试报告的结构化字段，编辑器读写的就是它 | report_json | 待确认 |
 | `stage` | 结晶成熟度：`原料` → `半成品` → `晶体` | maturity | 待确认 |
+| `recall_questions` | 复习题库（内置 153 道 + 个人补漏题） | question_bank | 待确认 |
+| `recall_notes` | 单题笔记：原话、纠错、口述版、掌握度 | notes | 待确认 |
+| `recall_sessions` | 复习会话（`teach` / `review`） | practice_session | 待确认 |
+| `recall_reviews` | 间隔复习计划（`due_at`、复习阶段） | review_queue | 待确认 |
+| `review_stage` | 复习阶段（1/3/7 天）；表里列名暂为 `stage`，和结晶成熟度同名，待改 | interval | 待确认 |
 
 ## 命名风格
 

@@ -25,6 +25,7 @@ import (
 	"crystdo/server/internal/mastery"
 	"crystdo/server/internal/metrics"
 	"crystdo/server/internal/plan"
+	"crystdo/server/internal/recall"
 	"crystdo/server/internal/resume"
 	"crystdo/server/internal/store"
 )
@@ -154,6 +155,7 @@ func runServe(args []string) error {
 	libraryService := library.NewService(store.NewLibraryRepo(db))
 	planService := plan.NewService(store.NewPlanRepo(db))
 	resumeService := resume.NewService(store.NewResumeRepo(db))
+	recallService := recall.NewService(store.NewRecallRepo(db), llmService)
 	masteryService := mastery.NewService(store.NewMasteryRepo(db))
 	codeTopClient := codetop.NewClient(cfg.CodeTopBase)
 
@@ -176,6 +178,10 @@ func runServe(args []string) error {
 		return db.Stats().WaitDuration.Seconds()
 	})
 
+	if err := recallService.Seed(context.Background()); err != nil {
+		logger.Warn("recall seed failed", "err", err)
+	}
+
 	srv := &http.Server{
 		Addr: cfg.Addr,
 		Handler: httpapi.NewRouter(httpapi.Deps{
@@ -187,6 +193,7 @@ func runServe(args []string) error {
 			Interview: interviewService,
 			Plan:      planService,
 			Resume:    resumeService,
+			Recall:    recallService,
 			CodeTop:   codeTopClient,
 			Mastery:   masteryService,
 			Metrics:   registry,

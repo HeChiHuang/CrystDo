@@ -12,6 +12,7 @@ import (
 	"crystdo/server/internal/mastery"
 	"crystdo/server/internal/metrics"
 	"crystdo/server/internal/plan"
+	"crystdo/server/internal/recall"
 	"crystdo/server/internal/resume"
 )
 
@@ -25,6 +26,7 @@ type Deps struct {
 	Interview *interview.Service
 	Plan      *plan.Service
 	Resume    *resume.Service
+	Recall    *recall.Service
 	CodeTop   *codetop.Client
 	Mastery   *mastery.Service
 	Metrics   *metrics.Registry
@@ -112,6 +114,19 @@ func NewRouter(d Deps) http.Handler {
 		mux.HandleFunc("GET /api/v1/codetop/mastery", d.requireAuth(d.handleMasteryList))
 		mux.HandleFunc("PUT /api/v1/codetop/mastery/{questionID}", d.requireAuth(d.handleMasteryPut))
 		mux.HandleFunc("DELETE /api/v1/codetop/mastery/{questionID}", d.requireAuth(d.handleMasteryDelete))
+	}
+
+	if d.Recall != nil {
+		mux.HandleFunc("GET /api/v1/recall/questions", d.requireAuth(d.handleRecallQuestions))
+		mux.HandleFunc("GET /api/v1/recall/config", d.requireAuth(d.handleRecallConfigGet))
+		mux.HandleFunc("PUT /api/v1/recall/config", d.requireAuth(d.handleRecallConfigPut))
+		mux.HandleFunc("GET /api/v1/recall/notes/{id}", d.requireAuth(d.handleRecallNoteGet))
+		mux.HandleFunc("PUT /api/v1/recall/notes/{id}", d.requireAuth(d.handleRecallNotePut))
+		mux.HandleFunc("POST /api/v1/recall/sessions", d.requireAuth(d.handleRecallSessionCreate))
+		mux.HandleFunc("GET /api/v1/recall/sessions/{id}", d.requireAuth(d.handleRecallSessionGet))
+		mux.HandleFunc("POST /api/v1/recall/sessions/{id}/ask", d.requireAuth(d.handleRecallAsk))
+		mux.HandleFunc("POST /api/v1/recall/sessions/{id}/answer", d.requireAuth(d.handleRecallAnswer))
+		mux.HandleFunc("POST /api/v1/recall/sessions/{id}/mastery", d.requireAuth(d.handleRecallMastery))
 	}
 
 	mux.HandleFunc("/", handleNotFound)

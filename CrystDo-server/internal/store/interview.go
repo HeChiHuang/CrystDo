@@ -21,8 +21,8 @@ func NewInterviewRepo(db *sql.DB) *InterviewRepo { return &InterviewRepo{db: db}
 func (r *InterviewRepo) CreateSession(ctx context.Context, s *interview.Session) error {
 	_, err := r.db.ExecContext(ctx,
 		`INSERT INTO interview_sessions
-		 (id, user_id, title, status, style_id, style_prompt, provider_id, question_count, difficulty, focus, context)
-		 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+		 (id, user_id, title, status, style_id, style_prompt, provider_id, question_count, difficulty, focus, context, doc_ids, resume_note_ids)
+		 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
 		s.ID, s.UserID, s.Title, s.Status, s.StyleID, s.StylePrompt, nullString(s.ProviderID), s.QuestionCount, s.Difficulty, s.Focus, s.Context, jsonArg(s.DocIDs), jsonArg(s.ResumeNoteIDs))
 	return err
 }

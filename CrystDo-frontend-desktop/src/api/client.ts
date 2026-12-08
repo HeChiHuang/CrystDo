@@ -324,6 +324,45 @@ export const api = {
   deleteResume(id: string): Promise<void> {
     return request(`/api/v1/resumes/${encodeURIComponent(id)}`, { method: 'DELETE' })
   },
+  listRecallQuestions(modules?: string[]): Promise<{ questions: RecallQuestion[] }> {
+    const query = modules && modules.length > 0 ? `?modules=${encodeURIComponent(modules.join(','))}` : ''
+    return request(`/api/v1/recall/questions${query}`)
+  },
+
+  getRecallConfig(): Promise<RecallConfig> {
+    return request('/api/v1/recall/config')
+  },
+
+  saveRecallConfig(input: RecallConfig): Promise<RecallConfig> {
+    return request('/api/v1/recall/config', { method: 'PUT', body: input })
+  },
+
+  getRecallNote(questionId: string): Promise<{ note: RecallNote | null }> {
+    return request(`/api/v1/recall/notes/${encodeURIComponent(questionId)}`)
+  },
+
+  saveRecallNote(questionId: string, note: Partial<RecallNote>): Promise<{ note: RecallNote }> {
+    return request(`/api/v1/recall/notes/${encodeURIComponent(questionId)}`, { method: 'PUT', body: note })
+  },
+  createRecallSession(mode: 'teach' | 'review', questionId?: string): Promise<{ session: RecallSession }> {
+    return request('/api/v1/recall/sessions', { method: 'POST', body: { mode, question_id: questionId } })
+  },
+
+  getRecallSession(id: string): Promise<{ session: RecallSession }> {
+    return request(`/api/v1/recall/sessions/${encodeURIComponent(id)}`)
+  },
+
+  recallAsk(id: string, onDelta: (text: string) => void): Promise<string> {
+    return sseRequest(`/api/v1/recall/sessions/${encodeURIComponent(id)}/ask`, {}, onDelta)
+  },
+
+  recallAnswer(id: string, content: string, onDelta: (text: string) => void): Promise<string> {
+    return sseRequest(`/api/v1/recall/sessions/${encodeURIComponent(id)}/answer`, { content }, onDelta)
+  },
+
+  recallMastery(id: string, mastery: number): Promise<{ session: RecallSession }> {
+    return request(`/api/v1/recall/sessions/${encodeURIComponent(id)}/mastery`, { method: 'POST', body: { mastery } })
+  },
 }
 
 export interface ResumeSummary {
@@ -497,4 +536,55 @@ export interface LibrarySnapshot {
   library_version: number
   sections: unknown[]
   contents: Record<string, string>
+}
+
+export interface RecallQuestion {
+  id: string
+  code: string
+  module: string
+  section: string
+  points: string
+  level: 'P0' | 'P1' | 'P2'
+  source: 'general' | 'resume' | 'project' | 'gap'
+  guide_path: string
+  core: boolean
+  note?: { mastery: number; updated_at: string }
+}
+
+export interface RecallConfig {
+  depth: number
+  modules: string[]
+  notes_dir: string
+}
+
+export interface RecallNote {
+  id: string
+  question_id: string
+  original_text: string
+  corrections: string
+  oral_short: string
+  oral_long: string
+  followups: string
+  mastery: number
+  mastery_reason: string
+  updated_at: string
+}
+export interface RecallSession {
+  id: string
+  mode: 'teach' | 'review'
+  status: 'active' | 'finished'
+  current_question_id: string
+  depth: number
+  started_at: string
+  finished_at: string | null
+  messages?: RecallMessage[]
+  question?: RecallQuestion
+}
+
+export interface RecallMessage {
+  id: string
+  role: 'assistant' | 'user'
+  kind: 'question' | 'original' | 'correction' | 'oral' | 'followup'
+  content: string
+  created_at: string
 }

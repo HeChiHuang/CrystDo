@@ -130,6 +130,26 @@ body 更直白，`curl` 和测试都好写。`GET` 返回 `library_version`，`P
 | POST | `/api/v1/diagrams/generate` | Bearer | 文档 → archify candidate JSON（prompt 在服务端） |
 | GET | `/api/v1/library` | Bearer | 整库快照：`{library_version, sections, contents}` |
 | PUT | `/api/v1/library` | Bearer | 整库覆盖：`{base_version, sections, contents}`；版本不符 409 |
+| GET / POST | `/api/v1/interview/sessions` | Bearer | 面试记录列表 / 新建 |
+| GET | `/api/v1/interview/sessions/{id}` | Bearer | 会话 + 消息 + 报告 |
+| POST | `/api/v1/interview/sessions/{id}/start` | Bearer | SSE：第一题 |
+| POST | `/api/v1/interview/sessions/{id}/answer` | Bearer | SSE：评分 + 追问 |
+| POST | `/api/v1/interview/sessions/{id}/help` | Bearer | SSE：不会求解答（讲解 + 一次追问，不计分） |
+| POST | `/api/v1/interview/sessions/{id}/finish` | Bearer | SSE：生成报告并落库 |
+| PUT | `/api/v1/interview/sessions/{id}/report` | Bearer | 编辑报告正文 + `report_data` |
+| GET / POST | `/api/v1/plan/items` | Bearer | 学习计划按日期读 / 新增 |
+| PUT / DELETE | `/api/v1/plan/items/{id}` | Bearer | 改完成态、删除 |
+| GET / POST | `/api/v1/resumes` | Bearer | 简历列表 / 新建（本地优先，接口保留） |
+| GET / PUT / DELETE | `/api/v1/resumes/{id}` | Bearer | 简历详情 / 更新 / 删除 |
+| GET | `/api/v1/recall/questions` | Bearer | 题库列表（含掌握度） |
+| GET / PUT | `/api/v1/recall/config` | Bearer | 追问深度、题库范围 |
+| GET / PUT | `/api/v1/recall/notes/{id}` | Bearer | 单题笔记 |
+| POST | `/api/v1/recall/sessions` | Bearer | 建练习会话；可传 `question_id` 指定题目 |
+| GET | `/api/v1/recall/sessions/{id}` | Bearer | 会话 + 消息 + 当前题 |
+| POST | `/api/v1/recall/sessions/{id}/ask` | Bearer | SSE：出题卡 |
+| POST | `/api/v1/recall/sessions/{id}/answer` | Bearer | SSE：纠错 + 口述版 + 追问 |
+| POST | `/api/v1/recall/sessions/{id}/mastery` | Bearer | 定档、排复习、下一题 |
+| GET | `/metrics` | 无 | Prometheus 文本格式指标 |
 
 ### 后续
 

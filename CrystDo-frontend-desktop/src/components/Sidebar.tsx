@@ -173,6 +173,21 @@ export function Sidebar({ onCollapse }: { onCollapse: () => void }) {
         <Icon name="chevronRight" className="h-3.5 w-3.5 shrink-0 text-dim" />
       </button>
 
+      {/* 复习入口 */}
+      <button
+        type="button"
+        onClick={() => navigate('/recall')}
+        className="mx-1.5 mt-1.5 flex items-center gap-2.5 rounded-lg border border-[#22d3ee]/30 bg-[#22d3ee]/10 px-2.5 py-2 text-left transition-colors hover:border-[#22d3ee]/60"
+      >
+        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#0e7490] text-white">
+          <Icon name="book" className="h-4 w-4" />
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block text-[12.5px] font-semibold text-fg">复习</span>
+          <span className="block truncate text-[10px] text-dim">主动回忆 · 间隔复习</span>
+        </span>
+        <Icon name="chevronRight" className="h-3.5 w-3.5 shrink-0 text-dim" />
+      </button>
       <div className="group/hd mt-2 flex h-6 items-center justify-between px-3.5">
         <span className="text-[10px] font-semibold tracking-[0.1em] text-dim uppercase">分区</span>
         <button

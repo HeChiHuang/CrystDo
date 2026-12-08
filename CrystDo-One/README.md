@@ -204,6 +204,58 @@
 | 求解答记「求助」，不计分 | 计满分会让面试报告失去参考价值 |
 | 复盘结晶挂在面试会话下 | v1 先不单独建晶体库，等内容多了再说 |
 | 报告保留全文 + `report_data` | 全文兜底，结构化字段给编辑器和后续统计用 |
+## 2026-12-08 复习模块（教学式面试）
+
+把 interview-recall skill 的完整流程搬进 CrystDo，入口在侧栏「复习」。
+
+### 题库
+
+- 解析 skill 的 `syllabus.md` → 153 道题、20 个模块（120 道核心题）
+- 启动时若表为空自动 seed，全局共享；个人追加的题走 `user_id`
+- 每题带题号、模块、考察点、默认级别（P1 高频 / P2 低频）、JavaGuide 路径
+
+### 数据
+
+| 表 | 用途 |
+| --- | --- |
+| `recall_questions` | 题库（`user_id IS NULL` 为内置） |
+| `recall_config` | 追问深度、题库范围 |
+| `recall_notes` | 单题笔记：原话、纠错 JSON、口述版、追问、掌握度 |
+| `recall_sessions` | 练习会话（teach / review） |
+| `recall_messages` | 会话消息（question / original / correction） |
+| `recall_reviews` | 间隔复习（due_at、stage） |
+
+### 流程
+
+```
+建会话（自动选题 / 指定题目）
+  → ask（SSE）出题，拆 2~4 个小问，末尾给「去哪查」
+  → 用户口述，原话先落库（模型只读）
+  → answer（SSE）返回 JSON：纠错表 / 漏点 / 30 秒版 / 展开版 / 追问
+  → 服务端解析 JSON 写回 recall_notes
+  → 定档（0-3），写掌握度并排复习：1/3/7 天，失败降到 1 天
+  → 自动选下一题
+```
+
+### 接口
+
+| 方法 | 路径 | 说明 |
+| --- | --- | --- |
+| GET | `/api/v1/recall/questions` | 题库列表（带掌握度） |
+| GET/PUT | `/api/v1/recall/config` | 追问深度、范围 |
+| GET/PUT | `/api/v1/recall/notes/{id}` | 单题笔记 |
+| POST | `/api/v1/recall/sessions` | 建会话，可传 `question_id` 指定题目 |
+| GET | `/api/v1/recall/sessions/{id}` | 会话 + 消息 + 当前题 |
+| POST | `/api/v1/recall/sessions/{id}/ask` | SSE 出题 |
+| POST | `/api/v1/recall/sessions/{id}/answer` | SSE 纠错 + 口述版 + 追问 |
+| POST | `/api/v1/recall/sessions/{id}/mastery` | 定档、排复习、下一题 |
+
+### 还没做
+
+- 复习模式（`mode=review`）只做了选题优先，缺少「今日到期」入口
+- 大纲页（P0/P1 覆盖、掌握度分布）
+- 笔记导出 Markdown
+- 面试「该补」生成补漏题
 ## 相关目录
 
 | 目录 | 说明 |

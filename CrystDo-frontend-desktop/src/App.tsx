@@ -19,6 +19,8 @@ import { WelcomeToast } from './components/WelcomeToast'
 const DocPage = lazy(() => import('./components/DocPage'))
 const InterviewPage = lazy(() => import('./components/InterviewPage'))
 const InterviewHome = lazy(() => import('./components/InterviewHome'))
+const RecallPage = lazy(() => import('./components/RecallPage'))
+const RecallSessionPage = lazy(() => import('./components/RecallSessionPage'))
 const CodeTopPage = lazy(() => import('./components/CodeTopPage'))
 
 function Layout() {
@@ -93,6 +95,22 @@ function Layout() {
                     }
                   >
                     <DocPage />
+                  </Suspense>
+                }
+              />
+              <Route
+                path="/recall/:id"
+                element={
+                  <Suspense fallback={null}>
+                    <RecallSessionPage />
+                  </Suspense>
+                }
+              />
+              <Route
+                path="/recall"
+                element={
+                  <Suspense fallback={null}>
+                    <RecallPage />
                   </Suspense>
                 }
               />

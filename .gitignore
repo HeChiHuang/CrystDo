@@ -45,3 +45,6 @@ childtest.txt
 
 # ---- 个人主页仓库（独立 git 仓库，不随 CrystDo 提交）----
 github-profile/
+
+# ---- 个人博客交接资料（独立项目，不随 CrystDo 提交）----
+blog-kit/

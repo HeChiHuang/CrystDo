@@ -253,6 +253,8 @@ C:\CrystDo\.tools\gopath\bin\goose.exe -dir C:\CrystDo\CrystDo-server\migrations
 | 0007 | `0007_interview_help.sql` | `interview_messages.kind` 增加 `help` |
 | 0008 | `0008_interview_sources.sql` | 会话记录 `doc_ids` / `resume_note_ids`（来源落库） |
 | 0009 | `0009_report_data.sql` | 会话记录 `report_data`（总分、四维、该补、成熟度） |
+| 0010 | `0010_question_mastery.sql` | CodeTop 题目掌握度表 |
+| 0011 | `0011_recall.sql` | 复习模块：题库、配置、笔记、会话、消息、间隔复习 |
 
 ### 复盘结晶相关的三列
 

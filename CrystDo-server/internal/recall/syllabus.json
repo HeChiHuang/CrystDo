@@ -1,0 +1,1532 @@
+[
+ {
+  "id": "rq_基础-语法-01",
+  "code": "基础-语法-01",
+  "module": "Java 基础",
+  "section": "基础-语法",
+  "points": "JDK、JRE、JVM 的关系；字节码；编译与解释并存；Java 和 C++ 的区别",
+  "level": "P1",
+  "guide": "java/basis/java-basic-questions-01",
+  "core": true
+ },
+ {
+  "id": "rq_基础-语法-02",
+  "code": "基础-语法-02",
+  "module": "Java 基础",
+  "section": "基础-语法",
+  "points": "八种基本类型；包装类与自动装箱拆箱；包装类缓存（`Integer` 的 -128～127）",
+  "level": "P1",
+  "guide": "java/basis/java-basic-questions-01",
+  "core": true
+ },
+ {
+  "id": "rq_基础-语法-03",
+  "code": "基础-语法-03",
+  "module": "Java 基础",
+  "section": "基础-语法",
+  "points": "浮点数精度问题；`BigDecimal` 的正确用法；金额用 `long` 还是 `BigDecimal`",
+  "level": "P2",
+  "guide": "java/basis/bigdecimal、java/basis/money-long-vs-bigdecimal",
+  "core": true
+ },
+ {
+  "id": "rq_基础-面向对象-01",
+  "code": "基础-面向对象-01",
+  "module": "Java 基础",
+  "section": "基础-面向对象",
+  "points": "封装、继承、多态；接口和抽象类的区别；重载和重写",
+  "level": "P1",
+  "guide": "java/basis/java-basic-questions-02",
+  "core": true
+ },
+ {
+  "id": "rq_基础-面向对象-02",
+  "code": "基础-面向对象-02",
+  "module": "Java 基础",
+  "section": "基础-面向对象",
+  "points": "`==` 和 `equals`；`hashCode` 和 `equals` 为什么要一起重写；深拷贝和浅拷贝",
+  "level": "P1",
+  "guide": "java/basis/java-basic-questions-02",
+  "core": true
+ },
+ {
+  "id": "rq_基础-面向对象-03",
+  "code": "基础-面向对象-03",
+  "module": "Java 基础",
+  "section": "基础-面向对象",
+  "points": "`String` 为什么不可变；`String`、`StringBuilder`、`StringBuffer`；字符串常量池与 `intern`",
+  "level": "P1",
+  "guide": "java/basis/java-basic-questions-02",
+  "core": true
+ },
+ {
+  "id": "rq_基础-面向对象-04",
+  "code": "基础-面向对象-04",
+  "module": "Java 基础",
+  "section": "基础-面向对象",
+  "points": "Java 只有值传递",
+  "level": "P2",
+  "guide": "java/basis/why-there-only-value-passing-in-java",
+  "core": true
+ },
+ {
+  "id": "rq_基础-异常-01",
+  "code": "基础-异常-01",
+  "module": "Java 基础",
+  "section": "基础-异常",
+  "points": "`Exception` 和 `Error`；受检与非受检异常；`finally` 和 `return`；try-with-resources",
+  "level": "P1",
+  "guide": "java/basis/java-basic-questions-03",
+  "core": true
+ },
+ {
+  "id": "rq_基础-泛型反射-01",
+  "code": "基础-泛型反射-01",
+  "module": "Java 基础",
+  "section": "基础-泛型反射",
+  "points": "泛型与类型擦除；通配符与上下界",
+  "level": "P1",
+  "guide": "java/basis/java-basic-questions-03、java/basis/generics-and-wildcards",
+  "core": true
+ },
+ {
+  "id": "rq_基础-泛型反射-02",
+  "code": "基础-泛型反射-02",
+  "module": "Java 基础",
+  "section": "基础-泛型反射",
+  "points": "反射的原理、优缺点和应用场景；注解的原理",
+  "level": "P1",
+  "guide": "java/basis/reflection、java/basis/java-basic-questions-03",
+  "core": true
+ },
+ {
+  "id": "rq_基础-泛型反射-03",
+  "code": "基础-泛型反射-03",
+  "module": "Java 基础",
+  "section": "基础-泛型反射",
+  "points": "静态代理、JDK 动态代理、CGLIB 的原理和区别",
+  "level": "P1",
+  "guide": "java/basis/proxy",
+  "core": true
+ },
+ {
+  "id": "rq_基础-其他-01",
+  "code": "基础-其他-01",
+  "module": "Java 基础",
+  "section": "基础-其他",
+  "points": "序列化与反序列化；`transient`；常见序列化协议",
+  "level": "P2",
+  "guide": "java/basis/serialization",
+  "core": true
+ },
+ {
+  "id": "rq_基础-其他-02",
+  "code": "基础-其他-02",
+  "module": "Java 基础",
+  "section": "基础-其他",
+  "points": "SPI 机制，和 API 的区别",
+  "level": "P2",
+  "guide": "java/basis/spi",
+  "core": true
+ },
+ {
+  "id": "rq_基础-其他-03",
+  "code": "基础-其他-03",
+  "module": "Java 基础",
+  "section": "基础-其他",
+  "points": "常见语法糖；`Unsafe`",
+  "level": "P2",
+  "guide": "java/basis/syntactic-sugar、java/basis/unsafe",
+  "core": true
+ },
+ {
+  "id": "rq_集合-概览-01",
+  "code": "集合-概览-01",
+  "module": "Java 集合",
+  "section": "集合-概览",
+  "points": "集合体系；List、Set、Queue、Map 的区别；怎么选集合",
+  "level": "P1",
+  "guide": "java/collection/java-collection-questions-01",
+  "core": true
+ },
+ {
+  "id": "rq_集合-List-01",
+  "code": "集合-List-01",
+  "module": "Java 集合",
+  "section": "集合-List",
+  "points": "`ArrayList` 和 `LinkedList`、数组的区别；`ArrayList` 扩容机制",
+  "level": "P1",
+  "guide": "java/collection/arraylist-source-code、java/collection/linkedlist-source-code",
+  "core": true
+ },
+ {
+  "id": "rq_集合-Set-01",
+  "code": "集合-Set-01",
+  "module": "Java 集合",
+  "section": "集合-Set",
+  "points": "`HashSet` 怎么去重；`Comparable` 和 `Comparator`",
+  "level": "P2",
+  "guide": "java/collection/java-collection-questions-01",
+  "core": true
+ },
+ {
+  "id": "rq_集合-Queue-01",
+  "code": "集合-Queue-01",
+  "module": "Java 集合",
+  "section": "集合-Queue",
+  "points": "`ArrayDeque`、`PriorityQueue`；`BlockingQueue` 的几种实现；`DelayQueue`",
+  "level": "P2",
+  "guide": "java/collection/java-collection-questions-01、java/collection/arrayblockingqueue-source-code、java/collection/delayqueue-source-code",
+  "core": true
+ },
+ {
+  "id": "rq_集合-Map-01",
+  "code": "集合-Map-01",
+  "module": "Java 集合",
+  "section": "集合-Map",
+  "points": "`HashMap` 底层结构、`put` 流程、扩容、长度为什么是 2 的幂、为什么转红黑树",
+  "level": "P1",
+  "guide": "java/collection/java-collection-questions-02、java/collection/hashmap-source-code",
+  "core": true
+ },
+ {
+  "id": "rq_集合-Map-02",
+  "code": "集合-Map-02",
+  "module": "Java 集合",
+  "section": "集合-Map",
+  "points": "`HashMap` 为什么线程不安全，JDK 1.7 的死循环；`HashMap`、`Hashtable`、`ConcurrentHashMap` 对比",
+  "level": "P1",
+  "guide": "java/collection/java-collection-questions-02",
+  "core": true
+ },
+ {
+  "id": "rq_集合-Map-03",
+  "code": "集合-Map-03",
+  "module": "Java 集合",
+  "section": "集合-Map",
+  "points": "`ConcurrentHashMap` 在 JDK 1.7 和 1.8 的实现，怎么保证线程安全",
+  "level": "P1",
+  "guide": "java/collection/concurrent-hash-map-source-code",
+  "core": true
+ },
+ {
+  "id": "rq_集合-Map-04",
+  "code": "集合-Map-04",
+  "module": "Java 集合",
+  "section": "集合-Map",
+  "points": "`LinkedHashMap` 与 LRU 缓存；`TreeMap`",
+  "level": "P2",
+  "guide": "java/collection/linkedhashmap-source-code、cs-basics/data-structure/lru-cache",
+  "core": true
+ },
+ {
+  "id": "rq_集合-使用-01",
+  "code": "集合-使用-01",
+  "module": "Java 集合",
+  "section": "集合-使用",
+  "points": "集合使用注意事项：判空、遍历时删除与 fail-fast、`Arrays.asList`、`toArray`",
+  "level": "P2",
+  "guide": "java/collection/java-collection-precautions-for-use",
+  "core": true
+ },
+ {
+  "id": "rq_集合-并发容器-01",
+  "code": "集合-并发容器-01",
+  "module": "Java 集合",
+  "section": "集合-并发容器",
+  "points": "`CopyOnWriteArrayList` 原理；常见并发容器",
+  "level": "P2",
+  "guide": "java/collection/copyonwritearraylist-source-code、java/concurrent/java-concurrent-collections",
+  "core": true
+ },
+ {
+  "id": "rq_并发-线程-01",
+  "code": "并发-线程-01",
+  "module": "Java 并发",
+  "section": "并发-线程",
+  "points": "进程和线程；线程的生命周期和状态；创建线程的几种方式",
+  "level": "P1",
+  "guide": "java/concurrent/java-concurrent-questions-01",
+  "core": true
+ },
+ {
+  "id": "rq_并发-线程-02",
+  "code": "并发-线程-02",
+  "module": "Java 并发",
+  "section": "并发-线程",
+  "points": "`sleep` 和 `wait`；`start` 和 `run`；上下文切换",
+  "level": "P1",
+  "guide": "java/concurrent/java-concurrent-questions-01",
+  "core": true
+ },
+ {
+  "id": "rq_并发-线程-03",
+  "code": "并发-线程-03",
+  "module": "Java 并发",
+  "section": "并发-线程",
+  "points": "死锁的四个条件；怎么预防、避免、排查",
+  "level": "P1",
+  "guide": "java/concurrent/java-concurrent-questions-01、cs-basics/operating-system/dead-lock",
+  "core": true
+ },
+ {
+  "id": "rq_并发-JMM-01",
+  "code": "并发-JMM-01",
+  "module": "Java 并发",
+  "section": "并发-JMM",
+  "points": "JMM；原子性、可见性、有序性；指令重排；happens-before",
+  "level": "P1",
+  "guide": "java/concurrent/jmm",
+  "core": true
+ },
+ {
+  "id": "rq_并发-JMM-02",
+  "code": "并发-JMM-02",
+  "module": "Java 并发",
+  "section": "并发-JMM",
+  "points": "`volatile` 的原理，能做什么、不能做什么；双重检查锁单例",
+  "level": "P1",
+  "guide": "java/concurrent/java-concurrent-questions-02",
+  "core": true
+ },
+ {
+  "id": "rq_并发-锁-01",
+  "code": "并发-锁-01",
+  "module": "Java 并发",
+  "section": "并发-锁",
+  "points": "乐观锁和悲观锁；CAS 原理与 ABA 问题",
+  "level": "P1",
+  "guide": "java/concurrent/optimistic-lock-and-pessimistic-lock、java/concurrent/cas",
+  "core": true
+ },
+ {
+  "id": "rq_并发-锁-02",
+  "code": "并发-锁-02",
+  "module": "Java 并发",
+  "section": "并发-锁",
+  "points": "`synchronized` 的原理、锁升级",
+  "level": "P1",
+  "guide": "java/concurrent/java-concurrent-questions-02、java/concurrent/java-lock",
+  "core": true
+ },
+ {
+  "id": "rq_并发-锁-03",
+  "code": "并发-锁-03",
+  "module": "Java 并发",
+  "section": "并发-锁",
+  "points": "`ReentrantLock`，公平锁和非公平锁，和 `synchronized` 的区别；读写锁、`StampedLock`",
+  "level": "P1",
+  "guide": "java/concurrent/reentrantlock、java/concurrent/java-lock",
+  "core": true
+ },
+ {
+  "id": "rq_并发-锁-04",
+  "code": "并发-锁-04",
+  "module": "Java 并发",
+  "section": "并发-锁",
+  "points": "AQS 原理与 CLH 队列；`Semaphore`、`CountDownLatch`、`CyclicBarrier`",
+  "level": "P1",
+  "guide": "java/concurrent/aqs、java/concurrent/java-concurrent-questions-03",
+  "core": true
+ },
+ {
+  "id": "rq_并发-工具-01",
+  "code": "并发-工具-01",
+  "module": "Java 并发",
+  "section": "并发-工具",
+  "points": "`ThreadLocal` 原理、内存泄漏、为什么要 `remove`；线程池中的传递问题",
+  "level": "P1",
+  "guide": "java/concurrent/threadlocal",
+  "core": true
+ },
+ {
+  "id": "rq_并发-工具-02",
+  "code": "并发-工具-02",
+  "module": "Java 并发",
+  "section": "并发-工具",
+  "points": "原子类的分类与原理（基于 CAS）；高并发计数为什么推荐 `LongAdder`（JavaGuide 只简单提到，不展开源码）",
+  "level": "P2",
+  "guide": "java/concurrent/atomic-classes、java/concurrent/optimistic-lock-and-pessimistic-lock",
+  "core": true
+ },
+ {
+  "id": "rq_并发-线程池-01",
+  "code": "并发-线程池-01",
+  "module": "Java 并发",
+  "section": "并发-线程池",
+  "points": "线程池七个参数、执行流程、拒绝策略；为什么不建议用 `Executors`",
+  "level": "P1",
+  "guide": "java/concurrent/java-thread-pool-summary",
+  "core": true
+ },
+ {
+  "id": "rq_并发-线程池-02",
+  "code": "并发-线程池-02",
+  "module": "Java 并发",
+  "section": "并发-线程池",
+  "points": "线程池大小怎么定；动态调参与监控；最佳实践和常见坑",
+  "level": "P1",
+  "guide": "java/concurrent/java-thread-pool-best-practices",
+  "core": true
+ },
+ {
+  "id": "rq_并发-异步-01",
+  "code": "并发-异步-01",
+  "module": "Java 并发",
+  "section": "并发-异步",
+  "points": "`Future` 与 `CompletableFuture`，任务编排与异常处理",
+  "level": "P2",
+  "guide": "java/concurrent/completablefuture-intro",
+  "core": true
+ },
+ {
+  "id": "rq_并发-虚拟线程-01",
+  "code": "并发-虚拟线程-01",
+  "module": "Java 并发",
+  "section": "并发-虚拟线程",
+  "points": "虚拟线程是什么、适合什么场景、有什么坑",
+  "level": "P2",
+  "guide": "java/concurrent/virtual-thread",
+  "core": true
+ },
+ {
+  "id": "rq_JVM-内存-01",
+  "code": "JVM-内存-01",
+  "module": "JVM",
+  "section": "JVM-内存",
+  "points": "运行时数据区；堆的分代；方法区与元空间；直接内存",
+  "level": "P1",
+  "guide": "java/jvm/memory-area",
+  "core": true
+ },
+ {
+  "id": "rq_JVM-内存-02",
+  "code": "JVM-内存-02",
+  "module": "JVM",
+  "section": "JVM-内存",
+  "points": "对象的创建过程、内存布局、访问定位；常见 OOM 的区域",
+  "level": "P1",
+  "guide": "java/jvm/memory-area",
+  "core": true
+ },
+ {
+  "id": "rq_JVM-GC-01",
+  "code": "JVM-GC-01",
+  "module": "JVM",
+  "section": "JVM-GC",
+  "points": "怎么判断对象可回收（引用计数、可达性分析）；四种引用",
+  "level": "P1",
+  "guide": "java/jvm/jvm-garbage-collection",
+  "core": true
+ },
+ {
+  "id": "rq_JVM-GC-02",
+  "code": "JVM-GC-02",
+  "module": "JVM",
+  "section": "JVM-GC",
+  "points": "垃圾回收算法；分代收集；Minor GC 和 Full GC 的触发",
+  "level": "P1",
+  "guide": "java/jvm/jvm-garbage-collection",
+  "core": true
+ },
+ {
+  "id": "rq_JVM-GC-03",
+  "code": "JVM-GC-03",
+  "module": "JVM",
+  "section": "JVM-GC",
+  "points": "常见垃圾回收器：CMS、G1、ZGC",
+  "level": "P1",
+  "guide": "java/jvm/jvm-garbage-collection",
+  "core": true
+ },
+ {
+  "id": "rq_JVM-类加载-01",
+  "code": "JVM-类加载-01",
+  "module": "JVM",
+  "section": "JVM-类加载",
+  "points": "类加载过程：加载、验证、准备、解析、初始化",
+  "level": "P1",
+  "guide": "java/jvm/class-loading-process",
+  "core": true
+ },
+ {
+  "id": "rq_JVM-类加载-02",
+  "code": "JVM-类加载-02",
+  "module": "JVM",
+  "section": "JVM-类加载",
+  "points": "类加载器；双亲委派模型；怎么打破，为什么要打破",
+  "level": "P1",
+  "guide": "java/jvm/classloader",
+  "core": true
+ },
+ {
+  "id": "rq_JVM-调优-01",
+  "code": "JVM-调优-01",
+  "module": "JVM",
+  "section": "JVM-调优",
+  "points": "常用 JVM 参数；OOM、CPU 飙高、频繁 GC 怎么排查；常用工具",
+  "level": "P1",
+  "guide": "java/jvm/jvm-parameters-intro、java/jvm/jdk-monitoring-and-troubleshooting-tools、java/jvm/jvm-in-action",
+  "core": true
+ },
+ {
+  "id": "rq_JVM-类文件-01",
+  "code": "JVM-类文件-01",
+  "module": "JVM",
+  "section": "JVM-类文件",
+  "points": "Class 文件结构",
+  "level": "P2",
+  "guide": "java/jvm/class-file-structure",
+  "core": true
+ },
+ {
+  "id": "rq_IO-基础-01",
+  "code": "IO-基础-01",
+  "module": "Java IO",
+  "section": "IO-基础",
+  "points": "字节流和字符流；IO 中的装饰器、适配器等设计模式",
+  "level": "P2",
+  "guide": "java/io/io-basis、java/io/io-design-patterns",
+  "core": true
+ },
+ {
+  "id": "rq_IO-模型-01",
+  "code": "IO-模型-01",
+  "module": "Java IO",
+  "section": "IO-模型",
+  "points": "BIO、NIO、AIO；NIO 的 Buffer、Channel、Selector",
+  "level": "P1",
+  "guide": "java/io/io-model、java/io/nio-basis",
+  "core": true
+ },
+ {
+  "id": "rq_MySQL-基础-01",
+  "code": "MySQL-基础-01",
+  "module": "MySQL",
+  "section": "MySQL-基础",
+  "points": "InnoDB 和 MyISAM 的区别，为什么默认用 InnoDB",
+  "level": "P1",
+  "guide": "database/mysql/mysql-questions-01",
+  "core": true
+ },
+ {
+  "id": "rq_MySQL-基础-02",
+  "code": "MySQL-基础-02",
+  "module": "MySQL",
+  "section": "MySQL-基础",
+  "points": "一条 SQL 的执行过程：连接器、分析器、优化器、执行器",
+  "level": "P1",
+  "guide": "database/mysql/how-sql-executed-in-mysql",
+  "core": true
+ },
+ {
+  "id": "rq_MySQL-基础-03",
+  "code": "MySQL-基础-03",
+  "module": "MySQL",
+  "section": "MySQL-基础",
+  "points": "字段类型怎么选：`CHAR` 和 `VARCHAR`、`DATETIME` 和 `TIMESTAMP`、自增主键为什么不连续",
+  "level": "P2",
+  "guide": "database/mysql/mysql-questions-01、database/mysql/some-thoughts-on-database-storage-time、database/mysql/mysql-auto-increment-primary-key-continuous",
+  "core": true
+ },
+ {
+  "id": "rq_MySQL-索引-01",
+  "code": "MySQL-索引-01",
+  "module": "MySQL",
+  "section": "MySQL-索引",
+  "points": "页与 B+ 树；表本身就是一棵按主键组织的 B+ 树；为什么选 B+ 树",
+  "level": "P1",
+  "guide": "database/mysql/mysql-index",
+  "core": true
+ },
+ {
+  "id": "rq_MySQL-索引-02",
+  "code": "MySQL-索引-02",
+  "module": "MySQL",
+  "section": "MySQL-索引",
+  "points": "聚簇索引和二级索引；回表；覆盖索引；主键为什么推荐自增",
+  "level": "P1",
+  "guide": "database/mysql/mysql-index",
+  "core": true
+ },
+ {
+  "id": "rq_MySQL-索引-03",
+  "code": "MySQL-索引-03",
+  "module": "MySQL",
+  "section": "MySQL-索引",
+  "points": "联合索引；最左前缀；索引下推",
+  "level": "P1",
+  "guide": "database/mysql/mysql-index",
+  "core": true
+ },
+ {
+  "id": "rq_MySQL-索引-04",
+  "code": "MySQL-索引-04",
+  "module": "MySQL",
+  "section": "MySQL-索引",
+  "points": "索引失效的常见场景（含隐式转换）；`EXPLAIN` 怎么看",
+  "level": "P1",
+  "guide": "database/mysql/mysql-index-invalidation、database/mysql/index-invalidation-caused-by-implicit-conversion、database/mysql/mysql-query-execution-plan",
+  "core": true
+ },
+ {
+  "id": "rq_MySQL-索引-05",
+  "code": "MySQL-索引-05",
+  "module": "MySQL",
+  "section": "MySQL-索引",
+  "points": "唯一索引和普通索引的区别；用唯一键做幂等；索引的维护代价",
+  "level": "P1",
+  "guide": "database/mysql/mysql-index",
+  "core": true
+ },
+ {
+  "id": "rq_MySQL-索引-06",
+  "code": "MySQL-索引-06",
+  "module": "MySQL",
+  "section": "MySQL-索引",
+  "points": "索引和锁的关系：行锁为什么加在索引上，各种查询分别加什么锁",
+  "level": "P1",
+  "guide": "database/mysql/mysql-index、database/mysql/mysql-questions-01",
+  "core": true
+ },
+ {
+  "id": "rq_MySQL-事务-01",
+  "code": "MySQL-事务-01",
+  "module": "MySQL",
+  "section": "MySQL-事务",
+  "points": "ACID；脏读、不可重复读、幻读；四种隔离级别；RR 怎么防幻读",
+  "level": "P1",
+  "guide": "database/mysql/transaction-isolation-level",
+  "core": true
+ },
+ {
+  "id": "rq_MySQL-事务-02",
+  "code": "MySQL-事务-02",
+  "module": "MySQL",
+  "section": "MySQL-事务",
+  "points": "MVCC：隐藏列、undo log、ReadView；RC 和 RR 生成 ReadView 的时机；快照读和当前读",
+  "level": "P1",
+  "guide": "database/mysql/innodb-implementation-of-mvcc",
+  "core": true
+ },
+ {
+  "id": "rq_MySQL-锁-01",
+  "code": "MySQL-锁-01",
+  "module": "MySQL",
+  "section": "MySQL-锁",
+  "points": "行锁的种类（记录锁、间隙锁、临键锁）；共享锁和排他锁；锁定读",
+  "level": "P1",
+  "guide": "database/mysql/mysql-questions-01",
+  "core": true
+ },
+ {
+  "id": "rq_MySQL-锁-02",
+  "code": "MySQL-锁-02",
+  "module": "MySQL",
+  "section": "MySQL-锁",
+  "points": "死锁的成因，InnoDB 怎么检测和处理，怎么排查、怎么规避",
+  "level": "P1",
+  "guide": "database/mysql/mysql-questions-01",
+  "core": true
+ },
+ {
+  "id": "rq_MySQL-锁-03",
+  "code": "MySQL-锁-03",
+  "module": "MySQL",
+  "section": "MySQL-锁",
+  "points": "乐观锁和悲观锁在数据库里的实现；条件更新实现状态机",
+  "level": "P1",
+  "guide": "java/concurrent/optimistic-lock-and-pessimistic-lock",
+  "core": true
+ },
+ {
+  "id": "rq_MySQL-日志-01",
+  "code": "MySQL-日志-01",
+  "module": "MySQL",
+  "section": "MySQL-日志",
+  "points": "binlog、redo log、undo log 的作用；两阶段提交；刷盘策略",
+  "level": "P1",
+  "guide": "database/mysql/mysql-logs",
+  "core": true
+ },
+ {
+  "id": "rq_MySQL-日志-02",
+  "code": "MySQL-日志-02",
+  "module": "MySQL",
+  "section": "MySQL-日志",
+  "points": "binlog 的三种格式；主从复制的过程；备份与恢复",
+  "level": "P2",
+  "guide": "database/mysql/mysql-logs、database/mysql/mysql-backup-and-restore",
+  "core": true
+ },
+ {
+  "id": "rq_MySQL-优化-01",
+  "code": "MySQL-优化-01",
+  "module": "MySQL",
+  "section": "MySQL-优化",
+  "points": "慢查询怎么定位和优化；深分页怎么优化；高性能使用规范",
+  "level": "P1",
+  "guide": "database/mysql/mysql-high-performance-optimization-specification-recommendations、high-performance/deep-pagination-optimization、high-performance/sql-optimization",
+  "core": true
+ },
+ {
+  "id": "rq_Redis-基础-01",
+  "code": "Redis-基础-01",
+  "module": "Redis",
+  "section": "Redis-基础",
+  "points": "Redis 为什么快；单线程模型与 6.0 的多线程；Lua 脚本为什么原子、中途出错会怎样；事务与 pipeline",
+  "level": "P1",
+  "guide": "database/redis/redis-questions-01、database/redis/redis-questions-02",
+  "core": true
+ },
+ {
+  "id": "rq_Redis-数据结构-01",
+  "code": "Redis-数据结构-01",
+  "module": "Redis",
+  "section": "Redis-数据结构",
+  "points": "五种基本数据结构及底层实现；跳表，ZSet 为什么用跳表",
+  "level": "P1",
+  "guide": "database/redis/redis-data-structures-01、database/redis/redis-skiplist",
+  "core": true
+ },
+ {
+  "id": "rq_Redis-数据结构-02",
+  "code": "Redis-数据结构-02",
+  "module": "Redis",
+  "section": "Redis-数据结构",
+  "points": "Bitmap、HyperLogLog、GEO 及应用场景",
+  "level": "P2",
+  "guide": "database/redis/redis-data-structures-02",
+  "core": true
+ },
+ {
+  "id": "rq_Redis-内存-01",
+  "code": "Redis-内存-01",
+  "module": "Redis",
+  "section": "Redis-内存",
+  "points": "过期键删除策略；内存淘汰策略；bigkey 和 hotkey",
+  "level": "P1",
+  "guide": "database/redis/redis-questions-01、database/redis/redis-questions-02",
+  "core": true
+ },
+ {
+  "id": "rq_Redis-持久化-01",
+  "code": "Redis-持久化-01",
+  "module": "Redis",
+  "section": "Redis-持久化",
+  "points": "RDB 和 AOF；AOF 重写；混合持久化",
+  "level": "P1",
+  "guide": "database/redis/redis-persistence",
+  "core": true
+ },
+ {
+  "id": "rq_Redis-缓存-01",
+  "code": "Redis-缓存-01",
+  "module": "Redis",
+  "section": "Redis-缓存",
+  "points": "缓存穿透、击穿、雪崩及解决方案",
+  "level": "P1",
+  "guide": "database/redis/redis-questions-02、database/redis/cache-basics",
+  "core": true
+ },
+ {
+  "id": "rq_Redis-缓存-02",
+  "code": "Redis-缓存-02",
+  "module": "Redis",
+  "section": "Redis-缓存",
+  "points": "缓存与数据库一致性；三种读写策略；先删缓存还是先更新数据库",
+  "level": "P1",
+  "guide": "database/redis/3-commonly-used-cache-read-and-write-strategies",
+  "core": true
+ },
+ {
+  "id": "rq_Redis-应用-01",
+  "code": "Redis-应用-01",
+  "module": "Redis",
+  "section": "Redis-应用",
+  "points": "分布式锁：`SETNX`、过期时间、误删、续期；Redisson；Redlock",
+  "level": "P1",
+  "guide": "distributed-system/distributed-lock、distributed-system/distributed-lock-implementations",
+  "core": true
+ },
+ {
+  "id": "rq_Redis-应用-02",
+  "code": "Redis-应用-02",
+  "module": "Redis",
+  "section": "Redis-应用",
+  "points": "Stream 做消息队列，和 List、Pub/Sub 的区别；延时任务",
+  "level": "P2",
+  "guide": "database/redis/redis-stream-mq、database/redis/redis-delayed-task",
+  "core": true
+ },
+ {
+  "id": "rq_Redis-应用-03",
+  "code": "Redis-应用-03",
+  "module": "Redis",
+  "section": "Redis-应用",
+  "points": "全局 ID 方案：自增、UUID、雪花算法、号段、Redis 自增",
+  "level": "P2",
+  "guide": "distributed-system/distributed-id",
+  "core": true
+ },
+ {
+  "id": "rq_Redis-集群-01",
+  "code": "Redis-集群-01",
+  "module": "Redis",
+  "section": "Redis-集群",
+  "points": "主从复制、哨兵、Cluster",
+  "level": "P1",
+  "guide": "database/redis/redis-questions-02",
+  "core": true
+ },
+ {
+  "id": "rq_Redis-性能-01",
+  "code": "Redis-性能-01",
+  "module": "Redis",
+  "section": "Redis-性能",
+  "points": "常见阻塞原因；内存碎片",
+  "level": "P2",
+  "guide": "database/redis/redis-common-blocking-problems-summary、database/redis/redis-memory-fragmentation",
+  "core": true
+ },
+ {
+  "id": "rq_网络-基础-01",
+  "code": "网络-基础-01",
+  "module": "计算机网络",
+  "section": "网络-基础",
+  "points": "OSI 七层与 TCP/IP 四层模型，各层的协议",
+  "level": "P1",
+  "guide": "cs-basics/network/osi-and-tcp-ip-model",
+  "core": true
+ },
+ {
+  "id": "rq_网络-基础-02",
+  "code": "网络-基础-02",
+  "module": "计算机网络",
+  "section": "网络-基础",
+  "points": "从输入 URL 到页面显示发生了什么",
+  "level": "P1",
+  "guide": "cs-basics/network/the-whole-process-of-accessing-web-pages",
+  "core": true
+ },
+ {
+  "id": "rq_网络-HTTP-01",
+  "code": "网络-HTTP-01",
+  "module": "计算机网络",
+  "section": "网络-HTTP",
+  "points": "HTTP 常见状态码；超时、重试与幂等",
+  "level": "P1",
+  "guide": "cs-basics/network/http-status-codes",
+  "core": true
+ },
+ {
+  "id": "rq_网络-HTTP-02",
+  "code": "网络-HTTP-02",
+  "module": "计算机网络",
+  "section": "网络-HTTP",
+  "points": "HTTP/1.0、1.1、2、3 的区别；TCP Keepalive 和 HTTP Keep-Alive",
+  "level": "P1",
+  "guide": "cs-basics/network/http1.0-vs-http1.1、cs-basics/network/other-network-questions、cs-basics/network/tcp-keepalive-vs-http-keepalive",
+  "core": true
+ },
+ {
+  "id": "rq_网络-HTTP-03",
+  "code": "网络-HTTP-03",
+  "module": "计算机网络",
+  "section": "网络-HTTP",
+  "points": "HTTP 和 HTTPS；TLS 握手；RSA 和 ECDHE",
+  "level": "P1",
+  "guide": "cs-basics/network/http-vs-https、cs-basics/network/https-rsa-vs-ecdhe",
+  "core": true
+ },
+ {
+  "id": "rq_网络-HTTP-04",
+  "code": "网络-HTTP-04",
+  "module": "计算机网络",
+  "section": "网络-HTTP",
+  "points": "Cookie、Session、JWT；XSS 和 CSRF",
+  "level": "P1",
+  "guide": "cs-basics/network/network-attack-means、system-design/security/advantages-and-disadvantages-of-jwt",
+  "core": true
+ },
+ {
+  "id": "rq_网络-HTTP-05",
+  "code": "网络-HTTP-05",
+  "module": "计算机网络",
+  "section": "网络-HTTP",
+  "points": "HTTP 和 RPC；WebSocket 等应用层协议",
+  "level": "P2",
+  "guide": "cs-basics/network/http-vs-rpc、cs-basics/network/application-layer-protocol",
+  "core": true
+ },
+ {
+  "id": "rq_网络-DNS-01",
+  "code": "网络-DNS-01",
+  "module": "计算机网络",
+  "section": "网络-DNS",
+  "points": "DNS 解析过程",
+  "level": "P1",
+  "guide": "cs-basics/network/dns",
+  "core": true
+ },
+ {
+  "id": "rq_网络-TCP-01",
+  "code": "网络-TCP-01",
+  "module": "计算机网络",
+  "section": "网络-TCP",
+  "points": "三次握手、四次挥手；为什么是三次、四次；TIME_WAIT",
+  "level": "P1",
+  "guide": "cs-basics/network/tcp-connection-and-disconnection、cs-basics/network/tcp-time-wait",
+  "core": true
+ },
+ {
+  "id": "rq_网络-TCP-02",
+  "code": "网络-TCP-02",
+  "module": "计算机网络",
+  "section": "网络-TCP",
+  "points": "TCP 怎么保证可靠：重传、流量控制、拥塞控制",
+  "level": "P1",
+  "guide": "cs-basics/network/tcp-reliability-guarantee",
+  "core": true
+ },
+ {
+  "id": "rq_网络-TCP-03",
+  "code": "网络-TCP-03",
+  "module": "计算机网络",
+  "section": "网络-TCP",
+  "points": "TCP 和 UDP 的区别；字节流和数据报；最大连接数",
+  "level": "P1",
+  "guide": "cs-basics/network/other-network-questions、cs-basics/network/tcp-byte-stream-udp-datagram、cs-basics/network/maximum-number-of-tcp-connections-per-host",
+  "core": true
+ },
+ {
+  "id": "rq_网络-网络层-01",
+  "code": "网络-网络层-01",
+  "module": "计算机网络",
+  "section": "网络-网络层",
+  "points": "IP 与 ARP；NAT；能 ping 通但 TCP 连不上",
+  "level": "P2",
+  "guide": "cs-basics/network/arp、cs-basics/network/nat、cs-basics/network/can-ping-but-tcp-may-not-connect",
+  "core": true
+ },
+ {
+  "id": "rq_OS-基础-01",
+  "code": "OS-基础-01",
+  "module": "操作系统",
+  "section": "OS-基础",
+  "points": "用户态和内核态；系统调用；中断与异常",
+  "level": "P1",
+  "guide": "cs-basics/operating-system/operating-system-basic-questions-01、cs-basics/operating-system/interrupt-exception-syscall",
+  "core": true
+ },
+ {
+  "id": "rq_OS-进程-01",
+  "code": "OS-进程-01",
+  "module": "操作系统",
+  "section": "OS-进程",
+  "points": "进程、线程、协程；进程状态；进程调度算法",
+  "level": "P1",
+  "guide": "cs-basics/operating-system/process-and-thread、cs-basics/operating-system/cpu-scheduling-and-load",
+  "core": true
+ },
+ {
+  "id": "rq_OS-进程-02",
+  "code": "OS-进程-02",
+  "module": "操作系统",
+  "section": "OS-进程",
+  "points": "进程间通信方式",
+  "level": "P1",
+  "guide": "cs-basics/operating-system/ipc",
+  "core": true
+ },
+ {
+  "id": "rq_OS-进程-03",
+  "code": "OS-进程-03",
+  "module": "操作系统",
+  "section": "OS-进程",
+  "points": "线程同步：互斥锁、信号量、条件变量",
+  "level": "P2",
+  "guide": "cs-basics/operating-system/os-lock-and-sync",
+  "core": true
+ },
+ {
+  "id": "rq_OS-内存-01",
+  "code": "OS-内存-01",
+  "module": "操作系统",
+  "section": "OS-内存",
+  "points": "内存管理：分页、分段、段页式；页表与 TLB",
+  "level": "P1",
+  "guide": "cs-basics/operating-system/memory-management",
+  "core": true
+ },
+ {
+  "id": "rq_OS-内存-02",
+  "code": "OS-内存-02",
+  "module": "操作系统",
+  "section": "OS-内存",
+  "points": "虚拟内存；缺页异常；页面置换算法；Swap 与 OOM",
+  "level": "P1",
+  "guide": "cs-basics/operating-system/virtual-memory、cs-basics/operating-system/operating-system-basic-questions-02",
+  "core": true
+ },
+ {
+  "id": "rq_OS-IO-01",
+  "code": "OS-IO-01",
+  "module": "操作系统",
+  "section": "OS-IO",
+  "points": "IO 多路复用：select、poll、epoll 的原理和区别",
+  "level": "P1",
+  "guide": "cs-basics/operating-system/io-multiplexing",
+  "core": true
+ },
+ {
+  "id": "rq_OS-IO-02",
+  "code": "OS-IO-02",
+  "module": "操作系统",
+  "section": "OS-IO",
+  "points": "零拷贝：mmap、sendfile",
+  "level": "P2",
+  "guide": "cs-basics/operating-system/zero-copy",
+  "core": true
+ },
+ {
+  "id": "rq_OS-文件-01",
+  "code": "OS-文件-01",
+  "module": "操作系统",
+  "section": "OS-文件",
+  "points": "文件系统：inode、VFS、Page Cache",
+  "level": "P2",
+  "guide": "cs-basics/operating-system/file-system",
+  "core": true
+ },
+ {
+  "id": "rq_Spring-IoC-01",
+  "code": "Spring-IoC-01",
+  "module": "Spring",
+  "section": "Spring-IoC",
+  "points": "IoC 与依赖注入；Bean 的作用域；单例 Bean 的线程安全",
+  "level": "P1",
+  "guide": "system-design/framework/spring/ioc-and-aop、system-design/framework/spring/spring-knowledge-and-questions-summary",
+  "core": true
+ },
+ {
+  "id": "rq_Spring-IoC-02",
+  "code": "Spring-IoC-02",
+  "module": "Spring",
+  "section": "Spring-IoC",
+  "points": "Bean 的生命周期",
+  "level": "P1",
+  "guide": "system-design/framework/spring/spring-knowledge-and-questions-summary",
+  "core": true
+ },
+ {
+  "id": "rq_Spring-IoC-03",
+  "code": "Spring-IoC-03",
+  "module": "Spring",
+  "section": "Spring-IoC",
+  "points": "循环依赖与三级缓存",
+  "level": "P1",
+  "guide": "system-design/framework/spring/spring-knowledge-and-questions-summary",
+  "core": true
+ },
+ {
+  "id": "rq_Spring-AOP-01",
+  "code": "Spring-AOP-01",
+  "module": "Spring",
+  "section": "Spring-AOP",
+  "points": "AOP 的原理；JDK 动态代理和 CGLIB 怎么选",
+  "level": "P1",
+  "guide": "system-design/framework/spring/ioc-and-aop",
+  "core": true
+ },
+ {
+  "id": "rq_Spring-事务-01",
+  "code": "Spring-事务-01",
+  "module": "Spring",
+  "section": "Spring-事务",
+  "points": "声明式事务原理；传播行为；事务失效的场景；事务里为什么不做网络调用",
+  "level": "P1",
+  "guide": "system-design/framework/spring/spring-transaction",
+  "core": true
+ },
+ {
+  "id": "rq_Spring-MVC-01",
+  "code": "Spring-MVC-01",
+  "module": "Spring",
+  "section": "Spring-MVC",
+  "points": "Spring MVC 的执行流程；常用注解",
+  "level": "P1",
+  "guide": "system-design/framework/spring/spring-knowledge-and-questions-summary、system-design/framework/spring/spring-common-annotations",
+  "core": true
+ },
+ {
+  "id": "rq_Spring-Boot-01",
+  "code": "Spring-Boot-01",
+  "module": "Spring",
+  "section": "Spring-Boot",
+  "points": "自动装配原理；自定义 starter",
+  "level": "P1",
+  "guide": "system-design/framework/spring/spring-boot-auto-assembly-principles",
+  "core": true
+ },
+ {
+  "id": "rq_Spring-Boot-02",
+  "code": "Spring-Boot-02",
+  "module": "Spring",
+  "section": "Spring-Boot",
+  "points": "Spring Boot 的可执行 JAR 为什么能直接运行",
+  "level": "P2",
+  "guide": "system-design/framework/spring/spring-boot-executable-jar",
+  "core": true
+ },
+ {
+  "id": "rq_Spring-Boot-03",
+  "code": "Spring-Boot-03",
+  "module": "Spring",
+  "section": "Spring-Boot",
+  "points": "`@Async` 的原理与线程池；`@Scheduled` 的线程模型",
+  "level": "P2",
+  "guide": "system-design/framework/spring/Async、system-design/schedule-task",
+  "core": true
+ },
+ {
+  "id": "rq_Spring-设计模式-01",
+  "code": "Spring-设计模式-01",
+  "module": "Spring",
+  "section": "Spring-设计模式",
+  "points": "Spring 中用到的设计模式",
+  "level": "P2",
+  "guide": "system-design/framework/spring/spring-design-patterns-summary",
+  "core": true
+ },
+ {
+  "id": "rq_MQ-基础-01",
+  "code": "MQ-基础-01",
+  "module": "消息队列",
+  "section": "MQ-基础",
+  "points": "为什么用消息队列，带来哪些问题；常见消息队列对比",
+  "level": "P1",
+  "guide": "high-performance/message-queue/message-queue、high-performance/message-queue/message-queue-interview-questions",
+  "core": true
+ },
+ {
+  "id": "rq_MQ-可靠-01",
+  "code": "MQ-可靠-01",
+  "module": "消息队列",
+  "section": "MQ-可靠",
+  "points": "消息怎么保证不丢（生产、存储、消费三段）",
+  "level": "P1",
+  "guide": "high-performance/message-queue/message-queue-interview-questions、high-performance/message-queue/rocketmq-questions",
+  "core": true
+ },
+ {
+  "id": "rq_MQ-可靠-02",
+  "code": "MQ-可靠-02",
+  "module": "消息队列",
+  "section": "MQ-可靠",
+  "points": "重复消费与幂等；死信队列；消息积压怎么办",
+  "level": "P1",
+  "guide": "high-performance/message-queue/message-queue-interview-questions、high-availability/idempotency",
+  "core": true
+ },
+ {
+  "id": "rq_MQ-可靠-03",
+  "code": "MQ-可靠-03",
+  "module": "消息队列",
+  "section": "MQ-可靠",
+  "points": "顺序消息怎么保证",
+  "level": "P1",
+  "guide": "high-performance/message-queue/rocketmq-questions",
+  "core": true
+ },
+ {
+  "id": "rq_MQ-RocketMQ-01",
+  "code": "MQ-RocketMQ-01",
+  "module": "消息队列",
+  "section": "MQ-RocketMQ",
+  "points": "RocketMQ 架构：NameServer、Broker、Topic、队列；存储设计",
+  "level": "P1",
+  "guide": "high-performance/message-queue/rocketmq-questions",
+  "core": true
+ },
+ {
+  "id": "rq_MQ-RocketMQ-02",
+  "code": "MQ-RocketMQ-02",
+  "module": "消息队列",
+  "section": "MQ-RocketMQ",
+  "points": "事务消息；延时消息",
+  "level": "P1",
+  "guide": "high-performance/message-queue/rocketmq-questions",
+  "core": true
+ },
+ {
+  "id": "rq_MQ-Kafka-01",
+  "code": "MQ-Kafka-01",
+  "module": "消息队列",
+  "section": "MQ-Kafka",
+  "points": "Kafka 架构；分区与副本；为什么吞吐高",
+  "level": "P2",
+  "guide": "high-performance/message-queue/kafka-questions-01",
+  "core": true
+ },
+ {
+  "id": "rq_MQ-RabbitMQ-01",
+  "code": "MQ-RabbitMQ-01",
+  "module": "消息队列",
+  "section": "MQ-RabbitMQ",
+  "points": "RabbitMQ 的交换机模型",
+  "level": "P2",
+  "guide": "high-performance/message-queue/rabbitmq-questions",
+  "core": true
+ },
+ {
+  "id": "rq_分布式-理论-01",
+  "code": "分布式-理论-01",
+  "module": "分布式事务",
+  "section": "分布式-理论",
+  "points": "CAP 与 BASE",
+  "level": "P1",
+  "guide": "distributed-system/protocol/cap-and-base-theorem",
+  "core": true
+ },
+ {
+  "id": "rq_分布式-事务-01",
+  "code": "分布式-事务-01",
+  "module": "分布式事务",
+  "section": "分布式-事务",
+  "points": "2PC、3PC、XA；TCC；Saga；本地消息表；事务消息",
+  "level": "P1",
+  "guide": "distributed-system/distributed-transaction",
+  "core": true
+ },
+ {
+  "id": "rq_分布式-理论-02",
+  "code": "分布式-理论-02",
+  "module": "分布式（理论与组件）",
+  "section": "分布式-理论",
+  "points": "Paxos 与 Raft；ZAB",
+  "level": "P2",
+  "guide": "distributed-system/protocol/raft-algorithm、distributed-system/protocol/paxos-algorithm、distributed-system/protocol/zab",
+  "core": false
+ },
+ {
+  "id": "rq_分布式-理论-03",
+  "code": "分布式-理论-03",
+  "module": "分布式（理论与组件）",
+  "section": "分布式-理论",
+  "points": "一致性哈希；Gossip",
+  "level": "P2",
+  "guide": "distributed-system/protocol/consistent-hashing、distributed-system/protocol/gossip-protocol",
+  "core": false
+ },
+ {
+  "id": "rq_分布式-RPC-01",
+  "code": "分布式-RPC-01",
+  "module": "分布式（理论与组件）",
+  "section": "分布式-RPC",
+  "points": "RPC 原理；Dubbo 架构；序列化与负载均衡",
+  "level": "P1",
+  "guide": "distributed-system/rpc/rpc-intro、distributed-system/rpc/dubbo",
+  "core": false
+ },
+ {
+  "id": "rq_分布式-组件-01",
+  "code": "分布式-组件-01",
+  "module": "分布式（理论与组件）",
+  "section": "分布式-组件",
+  "points": "ZooKeeper 的核心概念与应用",
+  "level": "P2",
+  "guide": "distributed-system/distributed-process-coordination/zookeeper/zookeeper-intro、distributed-system/distributed-process-coordination/zookeeper/zookeeper-plus",
+  "core": false
+ },
+ {
+  "id": "rq_分布式-组件-02",
+  "code": "分布式-组件-02",
+  "module": "分布式（理论与组件）",
+  "section": "分布式-组件",
+  "points": "API 网关；配置中心",
+  "level": "P2",
+  "guide": "distributed-system/api-gateway、distributed-system/distributed-configuration-center",
+  "core": false
+ },
+ {
+  "id": "rq_分布式-ID-01",
+  "code": "分布式-ID-01",
+  "module": "分布式（理论与组件）",
+  "section": "分布式-ID",
+  "points": "分布式 ID 的设计要求与实战",
+  "level": "P2",
+  "guide": "distributed-system/distributed-id-design",
+  "core": false
+ },
+ {
+  "id": "rq_分布式-微服务-01",
+  "code": "分布式-微服务-01",
+  "module": "分布式（理论与组件）",
+  "section": "分布式-微服务",
+  "points": "微服务的拆分、通信、治理",
+  "level": "P1",
+  "guide": "distributed-system/microservices-interview-questions",
+  "core": false
+ },
+ {
+  "id": "rq_高性能-数据库-01",
+  "code": "高性能-数据库-01",
+  "module": "高性能",
+  "section": "高性能-数据库",
+  "points": "读写分离；分库分表；分片键与扩容",
+  "level": "P1",
+  "guide": "high-performance/read-and-write-separation-and-library-subtable",
+  "core": false
+ },
+ {
+  "id": "rq_高性能-数据库-02",
+  "code": "高性能-数据库-02",
+  "module": "高性能",
+  "section": "高性能-数据库",
+  "points": "冷热分离",
+  "level": "P2",
+  "guide": "high-performance/data-cold-hot-separation",
+  "core": false
+ },
+ {
+  "id": "rq_高性能-架构-01",
+  "code": "高性能-架构-01",
+  "module": "高性能",
+  "section": "高性能-架构",
+  "points": "负载均衡的原理与算法",
+  "level": "P1",
+  "guide": "high-performance/load-balancing",
+  "core": false
+ },
+ {
+  "id": "rq_高性能-架构-02",
+  "code": "高性能-架构-02",
+  "module": "高性能",
+  "section": "高性能-架构",
+  "points": "CDN 的工作原理",
+  "level": "P2",
+  "guide": "high-performance/cdn",
+  "core": false
+ },
+ {
+  "id": "rq_高可用-流量-01",
+  "code": "高可用-流量-01",
+  "module": "高可用",
+  "section": "高可用-流量",
+  "points": "限流算法：固定窗口、滑动窗口、令牌桶、漏桶；分布式限流",
+  "level": "P1",
+  "guide": "high-availability/limit-request",
+  "core": false
+ },
+ {
+  "id": "rq_高可用-流量-02",
+  "code": "高可用-流量-02",
+  "module": "高可用",
+  "section": "高可用-流量",
+  "points": "降级与熔断",
+  "level": "P1",
+  "guide": "high-availability/fallback-and-circuit-breaker",
+  "core": false
+ },
+ {
+  "id": "rq_高可用-调用-01",
+  "code": "高可用-调用-01",
+  "module": "高可用",
+  "section": "高可用-调用",
+  "points": "超时与重试；重试风暴",
+  "level": "P1",
+  "guide": "high-availability/timeout-and-retry",
+  "core": false
+ },
+ {
+  "id": "rq_高可用-调用-02",
+  "code": "高可用-调用-02",
+  "module": "高可用",
+  "section": "高可用-调用",
+  "points": "接口幂等的实现方式",
+  "level": "P1",
+  "guide": "high-availability/idempotency",
+  "core": false
+ },
+ {
+  "id": "rq_高可用-架构-01",
+  "code": "高可用-架构-01",
+  "module": "高可用",
+  "section": "高可用-架构",
+  "points": "冗余设计；SLA；压测指标",
+  "level": "P2",
+  "guide": "high-availability/redundancy、high-availability/high-availability-system-design、high-availability/performance-test",
+  "core": false
+ },
+ {
+  "id": "rq_设计-模式-01",
+  "code": "设计-模式-01",
+  "module": "系统设计",
+  "section": "设计-模式",
+  "points": "常用设计模式：单例、工厂、代理、模板方法、观察者、适配器、装饰器（结合 Spring 和 IO 里的应用来学）",
+  "level": "P1",
+  "guide": "system-design/framework/spring/spring-design-patterns-summary、java/basis/proxy、java/io/io-design-patterns",
+  "core": false
+ },
+ {
+  "id": "rq_设计-安全-01",
+  "code": "设计-安全-01",
+  "module": "系统设计",
+  "section": "设计-安全",
+  "points": "认证与授权；JWT；SSO",
+  "level": "P1",
+  "guide": "system-design/security/basis-of-authority-certification、system-design/security/jwt-intro、system-design/security/sso-intro",
+  "core": false
+ },
+ {
+  "id": "rq_设计-安全-02",
+  "code": "设计-安全-02",
+  "module": "系统设计",
+  "section": "设计-安全",
+  "points": "权限系统设计（RBAC）；加密算法；数据脱敏",
+  "level": "P2",
+  "guide": "system-design/security/design-of-authority-system、system-design/security/encryption-algorithms、system-design/security/data-desensitization",
+  "core": false
+ },
+ {
+  "id": "rq_设计-业务-01",
+  "code": "设计-业务-01",
+  "module": "系统设计",
+  "section": "设计-业务",
+  "points": "定时任务方案；状态机与流程编排",
+  "level": "P2",
+  "guide": "system-design/schedule-task、system-design/state-machine-and-workflow",
+  "core": false
+ },
+ {
+  "id": "rq_设计-业务-02",
+  "code": "设计-业务-02",
+  "module": "系统设计",
+  "section": "设计-业务",
+  "points": "Web 实时消息推送",
+  "level": "P2",
+  "guide": "system-design/web-real-time-message-push",
+  "core": false
+ },
+ {
+  "id": "rq_框架-MyBatis-01",
+  "code": "框架-MyBatis-01",
+  "module": "其他框架与存储",
+  "section": "框架-MyBatis",
+  "points": "`#{}` 和 `${}`；分页插件原理；一级和二级缓存",
+  "level": "P2",
+  "guide": "system-design/framework/mybatis/mybatis-interview",
+  "core": false
+ },
+ {
+  "id": "rq_存储-SQL-01",
+  "code": "存储-SQL-01",
+  "module": "其他框架与存储",
+  "section": "存储-SQL",
+  "points": "SQL 基础语法；连接、子查询、聚合",
+  "level": "P2",
+  "guide": "database/sql/sql-syntax-summary",
+  "core": false
+ },
+ {
+  "id": "rq_存储-ES-01",
+  "code": "存储-ES-01",
+  "module": "其他框架与存储",
+  "section": "存储-ES",
+  "points": "MySQL 数据同步到 Elasticsearch 的方案与一致性",
+  "level": "P2",
+  "guide": "database/mysql/mysql-to-elasticsearch-sync",
+  "core": false
+ },
+ {
+  "id": "rq_存储-Mongo-01",
+  "code": "存储-Mongo-01",
+  "module": "其他框架与存储",
+  "section": "存储-Mongo",
+  "points": "MongoDB 的文档模型、索引、复制与分片",
+  "level": "P2",
+  "guide": "database/mongodb/mongodb-questions-01、database/mongodb/mongodb-questions-02",
+  "core": false
+ },
+ {
+  "id": "rq_工具-Docker-01",
+  "code": "工具-Docker-01",
+  "module": "工具与 Linux",
+  "section": "工具-Docker",
+  "points": "镜像、容器、仓库；Compose；容器为什么比虚拟机轻",
+  "level": "P2",
+  "guide": "tools/docker/docker-intro",
+  "core": false
+ },
+ {
+  "id": "rq_工具-Git-01",
+  "code": "工具-Git-01",
+  "module": "工具与 Linux",
+  "section": "工具-Git",
+  "points": "merge 和 rebase；常见冲突处理",
+  "level": "P2",
+  "guide": "tools/git/git-intro",
+  "core": false
+ },
+ {
+  "id": "rq_工具-Maven-01",
+  "code": "工具-Maven-01",
+  "module": "工具与 Linux",
+  "section": "工具-Maven",
+  "points": "依赖传递与冲突；生命周期",
+  "level": "P2",
+  "guide": "tools/maven/maven-core-concepts",
+  "core": false
+ },
+ {
+  "id": "rq_工具-Linux-01",
+  "code": "工具-Linux-01",
+  "module": "工具与 Linux",
+  "section": "工具-Linux",
+  "points": "常用命令：查进程、查端口、看日志、查 CPU 和内存",
+  "level": "P2",
+  "guide": "cs-basics/operating-system/linux-intro、cs-basics/operating-system/shell-intro",
+  "core": false
+ },
+ {
+  "id": "rq_新特性-01",
+  "code": "新特性-01",
+  "module": "Java 新特性",
+  "section": "新特性-01",
+  "points": "Java 8：Lambda、Stream、Optional、新日期 API",
+  "level": "P1",
+  "guide": "java/new-features/java8-common-new-features",
+  "core": false
+ },
+ {
+  "id": "rq_新特性-02",
+  "code": "新特性-02",
+  "module": "Java 新特性",
+  "section": "新特性-02",
+  "points": "Java 17 和 21 的重要特性：record、密封类、模式匹配、虚拟线程",
+  "level": "P2",
+  "guide": "java/new-features/java17、java/new-features/java21",
+  "core": false
+ },
+ {
+  "id": "rq_数据结构-01",
+  "code": "数据结构-01",
+  "module": "数据结构与算法",
+  "section": "数据结构-01",
+  "points": "红黑树、B 树和 B+ 树",
+  "level": "P2",
+  "guide": "cs-basics/data-structure/red-black-tree、cs-basics/data-structure/tree",
+  "core": false
+ },
+ {
+  "id": "rq_数据结构-02",
+  "code": "数据结构-02",
+  "module": "数据结构与算法",
+  "section": "数据结构-02",
+  "points": "布隆过滤器的原理与应用",
+  "level": "P2",
+  "guide": "cs-basics/data-structure/bloom-filter",
+  "core": false
+ }
+]
