@@ -88,6 +88,25 @@ docker compose up -d    # 再起
 # 后端和桌面端在各自的终端里 Ctrl+C
 ```
 
+### Windows 安装包（可选）
+
+不想装 Node 的人，可以直接用安装包。两种方式：
+
+```powershell
+cd CrystDo-frontend-desktop
+npm install
+npm run dist
+```
+
+产物在 `CrystDo-frontend-desktop/release/`：
+
+| 文件 | 用途 |
+| --- | --- |
+| `CrystDo Setup x.y.z.exe` | 安装版（可选目录、建桌面快捷方式） |
+| `CrystDo x.y.z.exe` | 免安装便携版 |
+
+> 安装包只是**桌面端**。后端和 MySQL 仍要在本机跑（`quickstart.ps1 -SkipFrontend` 可以只起后端），安装后第一次启动同样需要配置模型。
+
 ## 常见问题
 
 **前端黑屏 / 打不开文档页**

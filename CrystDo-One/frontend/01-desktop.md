@@ -322,3 +322,11 @@ plugin_manager install_bundle @tt-a1i/archify-dsh@1.2.0
 - **首次导入**：库为空时，工作台弹一次「导入 CrystDo 文档 / 从空白开始」；选择记在 `localStorage.crystdo.bootstrap.asked`
 - **模型提示**：没有配置任何 provider 时，工作台顶部显示黄色提示，点「去配置」派发 `crystdo:open-settings` 事件打开设置
 - **侧栏顺序**：工作台 → 模拟面试 → 学习计划 → 简历 → CodeTop → 复习 → 分区
+
+## 2026-12-09：安装包
+
+- 构建工具：`electron-builder`（已在 devDependencies）
+- Electron 用本地 `vendor/electron`（`electronDist` 指过去），避免每次下载
+- 目标：`nsis`（安装版）+ `portable`（免安装），图标 `build/icon.ico`
+- 命令：`npm run dist`，产物在 `release/`
+- 注意：安装包只含桌面端，后端与 MySQL 仍由 quickstart 管理
