@@ -80,6 +80,16 @@ $env:CRYSTDO_PASSWORD = 'your-password'
 powershell -File .\scripts\quickstart.ps1
 ```
 
+### 日常启动（Windows）
+
+装好并跑通过一次之后，日常可以只双击桌面的 **CrystDo** 快捷方式；它背后是：
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\scripts\start-crystdo.ps1
+```
+
+脚本会检查 Docker、启动 MySQL、拉起后端（隐藏窗口），再打开桌面端。
+
 ### 停止与重启
 
 ```bash
